@@ -326,14 +326,16 @@ export default function LatestEventPopupModal({
             >
               Lewati
             </button>
-            <button
-              type="button"
-              onClick={handleAction}
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all shadow-md hover:shadow-lg"
-            >
-              <span>{event.actionText || "Daftar Sekarang"}</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
+            {event.status !== "past" && (
+              <button
+                type="button"
+                onClick={handleAction}
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition-all shadow-md hover:shadow-lg"
+              >
+                <span>{event.actionText || "Daftar Sekarang"}</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </div>

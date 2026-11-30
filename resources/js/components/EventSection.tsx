@@ -381,28 +381,30 @@ export default function EventSection({ initialEvents }: EventSectionProps) {
                 </div>
 
                 {/* Footer Action */}
-                <div className="p-6 pt-0">
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => handleAction(event)}
-                      className={`w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-xs ${
-                        isOngoing
-                          ? "bg-emerald-600 hover:bg-emerald-500 text-white"
-                          : isUpcoming
-                            ? "bg-navy-950 hover:bg-navy-900 text-white"
-                            : "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200"
-                      }`}
-                    >
-                      {isOngoing && <PlayCircle className="w-3.5 h-3.5" />}
-                      {isPast && (
-                        <FileText className="w-3.5 h-3.5 text-amber-700" />
-                      )}
-                      <span>{event.actionText || "Lihat Detail"}</span>
-                      {!isPast && <ChevronRight className="w-3.5 h-3.5" />}
-                    </button>
+                {(!isPast || event.actionType === "recap") && (
+                  <div className="p-6 pt-0">
+                    <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleAction(event)}
+                        className={`w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-bold transition-all shadow-xs ${
+                          isOngoing
+                            ? "bg-emerald-600 hover:bg-emerald-500 text-white"
+                            : isUpcoming
+                              ? "bg-navy-950 hover:bg-navy-900 text-white"
+                              : "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200"
+                        }`}
+                      >
+                        {isOngoing && <PlayCircle className="w-3.5 h-3.5" />}
+                        {isPast && (
+                          <FileText className="w-3.5 h-3.5 text-amber-700" />
+                        )}
+                        <span>{isPast ? "Lihat Rekap" : event.actionText || "Lihat Detail"}</span>
+                        {!isPast && <ChevronRight className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             );
           })}
