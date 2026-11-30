@@ -23,7 +23,7 @@ class Lead extends Model
     public function scopeForAdminListing(Builder $query): void
     {
         $query->select([
-            'id', 'name', 'contact_type', 'contact', 'level', 'source',
+            'id', 'name', 'contact_type', 'contact', 'email', 'level', 'source',
             'submitted_at', 'notes', 'event_id', 'event_title', 'has_account',
             'demo_account_number', 'demo_investor_password', 'created_at', 'updated_at',
         ])->selectRaw("CASE WHEN screenshot_real_account IS NOT NULL AND screenshot_real_account <> '' THEN 1 ELSE 0 END AS has_real_account_evidence")

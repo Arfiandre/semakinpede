@@ -178,12 +178,13 @@ test('an authoritative empty server list never reads stale browser or initial da
     assert.deepEqual(loaded, []);
 });
 
-test('server participant records replace stale data and preserve authenticated evidence URLs', async (context) => {
+test('server participant records replace stale data and preserve email and evidence URLs', async (context) => {
     context.mock.method(globalThis, 'fetch', async () => ({
         ok: true,
         json: async () => [{
             ...lead,
             id: 'server-record',
+            email: 'peserta@example.com',
             screenshot_real_account: '/api/participants/server-record/evidence/real-account',
         }],
     }));
@@ -193,6 +194,7 @@ test('server participant records replace stale data and preserve authenticated e
         assert.fail('Stale cached participants must not merge into server data.');
     });
     assert.deepEqual(loaded.map((participant) => participant.id), ['server-record']);
+    assert.equal(loaded[0].email, 'peserta@example.com');
     assert.equal(loaded[0].screenshotRealAccount, '/api/participants/server-record/evidence/real-account');
 });
 

@@ -171,6 +171,7 @@ export default function EventRegistrationModal({
         name: name.trim(),
         contactType: "wa",
         contact: cleanPhone,
+        email: email.trim(),
         level: "Peserta Event",
         source: "event_registration_step1",
         timestamp: new Date().toISOString(),
@@ -238,6 +239,7 @@ export default function EventRegistrationModal({
         name: name.trim() || "Peserta Event",
         contactType: "wa",
         contact: phone.replace(/[^0-9+]/g, "") || "0812xxxx",
+        email: email.trim() || undefined,
         level: "Verifikasi Akun Event Selesai",
         source: "event_trading_account_submitted",
         timestamp: new Date().toISOString(),
@@ -363,6 +365,7 @@ export default function EventRegistrationModal({
                     id="reg-email"
                     type="email"
                     required
+                    maxLength={255}
                     placeholder="Contoh: budi@email.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

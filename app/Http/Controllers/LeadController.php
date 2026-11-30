@@ -167,6 +167,7 @@ class LeadController extends Controller
             'contactType' => 'nullable|string|in:wa,telegram,email',
             'contact_type' => 'nullable|string|in:wa,telegram,email',
             'contact' => 'required|string|max:100',
+            'email' => 'nullable|email|max:255',
             'level' => 'nullable|string|max:50',
             'source' => 'nullable|string|max:100',
             'notes' => 'nullable|string|max:2000',
@@ -190,6 +191,7 @@ class LeadController extends Controller
         $name = strip_tags(trim($validated['name']));
         $contactType = $request->input('contactType') ?? $request->input('contact_type') ?? 'wa';
         $contact = strip_tags(trim($validated['contact']));
+        $email = $validated['email'] ?? null;
         $eventId = $request->input('eventId') ?? $request->input('event_id');
         $eventTitle = $request->filled('eventTitle') || $request->filled('event_title')
             ? strip_tags($request->input('eventTitle') ?? $request->input('event_title'))
@@ -280,6 +282,9 @@ class LeadController extends Controller
             if (! empty($contact)) {
                 $updateData['contact'] = $contact;
             }
+            if ($email !== null) {
+                $updateData['email'] = $email;
+            }
             if (! empty($eventId)) {
                 $updateData['event_id'] = $eventId;
             }
@@ -339,6 +344,7 @@ class LeadController extends Controller
             'name' => $name,
             'contact_type' => $contactType,
             'contact' => $contact,
+            'email' => $email,
             'level' => $level,
             'source' => $source,
             'submitted_at' => now(),

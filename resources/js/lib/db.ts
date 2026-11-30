@@ -11,6 +11,7 @@ export interface DBLead {
   name: string;
   contactType: "wa" | "telegram" | "email";
   contact: string;
+  email?: string;
   level: string;
   source: string;
   timestamp: string;
@@ -213,6 +214,7 @@ export function normalizeDBLead(raw: any): DBLead {
     name: raw.name || "-",
     contactType: raw.contact_type || raw.contactType || "wa",
     contact: raw.contact || "-",
+    email: raw.email ?? undefined,
     level: raw.level || "Pemula",
     source: raw.source || "Website",
     timestamp: raw.submitted_at || raw.created_at || raw.timestamp || new Date().toISOString(),

@@ -100,7 +100,7 @@ class DatabaseBackupTest extends TestCase
             'tagline' => 'Mitra Resmi', 'description' => 'Deskripsi', 'action_url' => 'https://example.com',
             'highlights' => ['Pendampingan'],
         ]);
-        Lead::create(['id' => 'lead-backup', 'name' => 'Peserta', 'contact_type' => 'wa', 'contact' => '081234567890']);
+        Lead::create(['id' => 'lead-backup', 'name' => 'Peserta', 'contact_type' => 'wa', 'contact' => '081234567890', 'email' => 'peserta@example.com']);
         EconomicNews::create(['id' => 'news-backup', 'title' => 'Rilis Data', 'country' => 'USD']);
         SiteSetting::create(['project_title' => 'Pengaturan Cadangan', 'social_media' => ['whatsapp' => '081234567890']]);
         $snapshot = json_decode($this->actingAs($admin)->get('/api/database/export')->streamedContent(), true, flags: JSON_THROW_ON_ERROR);
@@ -117,7 +117,7 @@ class DatabaseBackupTest extends TestCase
         $this->assertDatabaseHas('events', ['id' => 'event-backup', 'title' => 'Agenda Cadangan']);
         $this->assertSame(['Evaluasi transaksi'], Event::findOrFail('event-backup')->key_takeaways);
         $this->assertDatabaseHas('brokers', ['id' => 'broker-backup']);
-        $this->assertDatabaseHas('leads', ['id' => 'lead-backup']);
+        $this->assertDatabaseHas('leads', ['id' => 'lead-backup', 'email' => 'peserta@example.com']);
         $this->assertDatabaseHas('economic_news', ['id' => 'news-backup']);
         $this->assertDatabaseHas('site_settings', ['project_title' => 'Pengaturan Cadangan']);
         $this->assertSame(['whatsapp' => '081234567890'], SiteSetting::firstOrFail()->social_media);

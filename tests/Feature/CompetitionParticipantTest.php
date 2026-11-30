@@ -50,6 +50,7 @@ class CompetitionParticipantTest extends TestCase
             'name' => 'Peserta Uji Coba',
             'contact_type' => 'wa',
             'contact' => '08176792110',
+            'email' => 'peserta@example.com',
             'level' => 'Peserta Event',
             'source' => 'event_registration_step1',
             'event_id' => 'event-trading-competition-okt-2026',
@@ -65,6 +66,7 @@ class CompetitionParticipantTest extends TestCase
         $response->assertJsonFragment([
             'id' => 'test-part-1',
             'name' => 'Peserta Uji Coba',
+            'email' => 'peserta@example.com',
             'demo_account_number' => '1002003',
         ]);
     }
@@ -75,6 +77,7 @@ class CompetitionParticipantTest extends TestCase
             'name' => 'Budi Santoso',
             'contactType' => 'wa',
             'contact' => '08176792110',
+            'email' => 'budi@example.com',
             'level' => 'Peserta Event',
             'source' => 'event_trading_account_submitted',
             'eventId' => 'event-trading-competition-okt-2026',
@@ -94,9 +97,27 @@ class CompetitionParticipantTest extends TestCase
 
         $this->assertDatabaseHas('leads', [
             'name' => 'Budi Santoso',
+            'contact' => '08176792110',
+            'email' => 'budi@example.com',
             'demo_account_number' => '998877',
             'demo_investor_password' => 'Investor99',
         ]);
+    }
+
+    public function test_event_form_rejects_invalid_email_with_422(): void
+    {
+        $payload = [
+            'name' => 'Budi Santoso',
+            'contact' => '08176792110',
+            'email' => 'bukan-email',
+            'eventId' => 'event-trading-competition-okt-2026',
+        ];
+
+        $this->postJson('/api/leads', $payload)
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email');
+
+        $this->assertDatabaseCount('leads', 0);
     }
 
     public function test_uploaded_evidence_up_to_five_megabytes_is_saved_for_admin_preview(): void
@@ -173,6 +194,7 @@ class CompetitionParticipantTest extends TestCase
             'name' => 'Peserta Unik',
             'contactType' => 'wa',
             'contact' => '081299998888',
+            'email' => 'peserta-unik@example.com',
             'level' => 'Peserta Event',
             'source' => 'event_registration_step1',
             'eventId' => 'event-trading-competition-okt-2026',
@@ -213,6 +235,7 @@ class CompetitionParticipantTest extends TestCase
         $this->assertDatabaseHas('leads', [
             'id' => 'lead-user-step-test',
             'name' => 'Peserta Unik',
+            'email' => 'peserta-unik@example.com',
             'demo_account_number' => '654321',
             'source' => 'event_trading_account_submitted',
         ]);
@@ -235,6 +258,7 @@ class CompetitionParticipantTest extends TestCase
         $lead2 = [
             'name' => 'Andi Wijaya',
             'contact' => '+6285711223344',
+            'email' => 'andi@example.com',
             'eventId' => 'event-trading-competition-okt-2026',
             'demoAccountNumber' => '888777',
             'demoInvestorPassword' => 'Pass888',
@@ -246,6 +270,7 @@ class CompetitionParticipantTest extends TestCase
         // Verify still only 1 record exists in database
         $this->assertDatabaseCount('leads', 1);
         $this->assertDatabaseHas('leads', [
+            'email' => 'andi@example.com',
             'demo_account_number' => '888777',
         ]);
     }

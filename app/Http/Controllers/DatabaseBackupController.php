@@ -161,7 +161,7 @@ class DatabaseBackupController extends Controller
             ],
             'leads' => [
                 'id' => $id, 'name' => 'required|string|max:255', 'contact_type' => 'required|in:wa,telegram,email',
-                'contact' => 'required|string|max:255', 'level' => 'sometimes|required|string|max:255',
+                'contact' => 'required|string|max:255', 'email' => 'nullable|email|max:255', 'level' => 'sometimes|required|string|max:255',
                 'source' => 'sometimes|required|string|max:255', 'submitted_at' => 'nullable|date', 'notes' => $text,
                 'event_id' => $string, 'event_title' => $string, 'has_account' => $string,
                 'demo_account_number' => $string, 'demo_investor_password' => $string,
