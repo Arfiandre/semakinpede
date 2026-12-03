@@ -224,10 +224,12 @@ export default function AdminPage({
     `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
   // Filter leads
+  const searchQuery = search.trim().toLowerCase();
   const filtered = leads.filter((lead) => {
     const matchSearch =
-      lead.name.toLowerCase().includes(search.toLowerCase()) ||
-      lead.contact.toLowerCase().includes(search.toLowerCase());
+      lead.name.toLowerCase().includes(searchQuery) ||
+      lead.contact.toLowerCase().includes(searchQuery) ||
+      lead.email?.toLowerCase().includes(searchQuery);
     const matchSource = filterSource === "all" || lead.source === filterSource;
     const matchContact =
       filterContact === "all" || lead.contactType === filterContact;
@@ -554,7 +556,7 @@ export default function AdminPage({
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Cari nama atau kontak lead..."
+                    placeholder="Cari nama, kontak, atau email lead..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
@@ -645,6 +647,7 @@ export default function AdminPage({
                         <th className="px-4 py-3">#</th>
                         <th className="px-4 py-3">Nama</th>
                         <th className="px-4 py-3">Kontak</th>
+                        <th className="px-4 py-3">Email</th>
                         <th className="px-4 py-3">Level</th>
                         <th className="px-4 py-3">Sumber</th>
                         <th className="px-4 py-3">Waktu</th>
@@ -667,6 +670,9 @@ export default function AdminPage({
                                 {lead.contact}
                               </span>
                             </div>
+                          </td>
+                          <td className="px-4 py-3 text-slate-700">
+                            <span className="block max-w-[220px] break-all">{lead.email || "—"}</span>
                           </td>
                           <td className="px-4 py-3">
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">
@@ -720,6 +726,12 @@ export default function AdminPage({
                         {contactIcons[lead.contactType]}
                         <span className="font-mono">{lead.contact}</span>
                       </div>
+                      {lead.email && (
+                        <div className="flex items-start gap-2 text-xs text-slate-700">
+                          <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-amber-500" />
+                          <span className="break-all">Email: {lead.email}</span>
+                        </div>
+                      )}
                       <div className="flex items-center gap-2 text-[11px] text-slate-500">
                         <span className="bg-slate-100 px-2 py-0.5 rounded font-medium text-slate-700">
                           {lead.level}

@@ -34,6 +34,7 @@ export interface ParticipantItem {
   name: string;
   contactType: "wa" | "telegram" | "email";
   contact: string;
+  email?: string;
   level: string;
   source: string;
   timestamp: string;
@@ -200,6 +201,7 @@ export default function CompetitionParticipantsManager({
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.contact.toLowerCase().includes(q) ||
+        (p.email && p.email.toLowerCase().includes(q)) ||
         (p.demoAccountNumber && p.demoAccountNumber.toLowerCase().includes(q)) ||
         (p.eventTitle && p.eventTitle.toLowerCase().includes(q));
 
@@ -412,7 +414,7 @@ export default function CompetitionParticipantsManager({
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
               type="text"
-              placeholder="Cari nama, WhatsApp, atau nomor akun demo MT5..."
+              placeholder="Cari nama, email, WhatsApp, atau akun demo MT5..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 font-medium"
@@ -502,6 +504,7 @@ export default function CompetitionParticipantsManager({
                   <th className="px-4 py-3.5">#</th>
                   <th className="px-4 py-3.5">Peserta</th>
                   <th className="px-4 py-3.5">Kontak</th>
+                  <th className="px-4 py-3.5">Email</th>
                   <th className="px-4 py-3.5">Event Lomba</th>
                   <th className="px-4 py-3.5">Status Akun</th>
                   <th className="px-4 py-3.5">Akun Demo MT5</th>
@@ -705,6 +708,9 @@ export default function CompetitionParticipantsManager({
                           )}
                         </div>
                       </td>
+                      <td className="px-4 py-3.5 text-slate-700">
+                        <span className="block max-w-[220px] break-all">{p.email || "—"}</span>
+                      </td>
 
                       {/* Aksi */}
                       <td className="px-4 py-3.5 text-right whitespace-nowrap">
@@ -849,7 +855,7 @@ export default function CompetitionParticipantsManager({
               </div>
 
               {/* Identity & Contact */}
-              <div className="grid sm:grid-cols-2 gap-3">
+              <div className="grid sm:grid-cols-3 gap-3">
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
                     Nama Lengkap
@@ -903,6 +909,15 @@ export default function CompetitionParticipantsManager({
                       {detailItem.demoInvestorPassword || "Belum diisi"}
                     </span>
                   </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                    Alamat Email
+                  </span>
+                  <span className="font-bold text-slate-900 text-xs font-mono break-all block">
+                    {detailItem.email || "-"}
+                  </span>
                 </div>
               </div>
 

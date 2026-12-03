@@ -89,6 +89,7 @@ export default function ParticipantsPage({
       name: l.name || "-",
       contactType: (l.contact_type || l.contactType || "wa") as any,
       contact: l.contact || "-",
+      email: l.email ?? undefined,
       level: l.level || "Peserta Event",
       source: l.source || "Event",
       timestamp: l.submitted_at || l.created_at || l.timestamp || new Date().toISOString(),
