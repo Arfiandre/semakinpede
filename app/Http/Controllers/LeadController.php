@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 class LeadController extends Controller
@@ -309,7 +310,7 @@ class LeadController extends Controller
             if (! empty($level) && $level !== 'Pemula') {
                 $updateData['level'] = $level;
             }
-            if (! empty($source) && ($existingLead->source === 'Website' || str_contains($source, 'trading_account'))) {
+            if (! empty($source) && ($existingLead->source === 'Website' || $source !== 'Website')) {
                 $updateData['source'] = $source;
             }
             if (! empty($notes)) {
@@ -412,6 +413,193 @@ class LeadController extends Controller
         $participants = self::deduplicateCollection(self::withEvidenceLinks($rawParticipants));
 
         return response()->json($participants->values());
+    }
+
+    public function exportXlsx(Request $request): BinaryFileResponse
+    {
+        $rawParticipants = Lead::forAdminListing()->whereNotNull('event_id')
+            ->orWhereNotNull('event_title')
+            ->orWhereNotNull('demo_account_number')
+            ->orWhereNotNull('has_account')
+            ->orWhere('source', 'like', '%event%')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $participants = self::deduplicateCollection(self::withEvidenceLinks($rawParticipants))->values();
+
+        AuditLog::create([
+            'id' => 'audit-'.Str::uuid(),
+            'action' => 'participants_exported_xlsx',
+            'details' => 'Data partisipan kegiatan diunduh dalam format XLSX',
+            'operator' => auth()->user()?->username ?? 'superadmin',
+            'timestamp' => now(),
+        ]);
+
+        $headers = [
+            'No',
+            'Nama Peserta',
+            'Email Peserta',
+            'Kanal Kontak',
+            'Nomor Kontak',
+            'Sumber Medsos',
+            'Event Lomba',
+            'Status Akun Trading',
+            'Nomor Akun Demo MT5',
+            'Investor Password',
+            'Bukti Akun Riil',
+            'Bukti Transfer',
+            'Tanggal Pendaftaran',
+            'Catatan',
+        ];
+
+        $rows = [];
+        foreach ($participants as $index => $p) {
+            $hasAccountLabel = $p->has_account === 'sudah' ? 'Sudah Punya Akun' : ($p->has_account === 'belum' ? 'Belum Punya Akun' : '-');
+            $realScreenshot = ! empty($p->screenshot_real_account) ? 'Ada Screenshot' : 'Tidak Ada';
+            $transferScreenshot = ! empty($p->screenshot_transfer) ? 'Ada Bukti Transfer' : 'Tidak Ada';
+            $submittedAt = $p->created_at ? $p->created_at->setTimezone(new \DateTimeZone('Asia/Jakarta'))->format('d/m/Y, H:i') : '-';
+
+            $rows[] = [
+                $index + 1,
+                $p->name,
+                $p->email ?? '-',
+                strtoupper($p->contact_type ?? 'WA'),
+                $p->contact,
+                $p->source ?? '-',
+                $p->event_title ?? '-',
+                $hasAccountLabel,
+                $p->demo_account_number ?? '-',
+                $p->demo_investor_password ?? '-',
+                $realScreenshot,
+                $transferScreenshot,
+                $submittedAt,
+                $p->notes ?? '',
+            ];
+        }
+
+        $colWidths = [6, 24, 26, 14, 18, 16, 32, 20, 22, 20, 16, 16, 22, 35];
+        $tempPath = tempnam(sys_get_temp_dir(), 'xlsx_partisipan_').'.xlsx';
+
+        self::buildXlsxFile($tempPath, 'Partisipan Kegiatan', $headers, $rows, $colWidths);
+
+        $filename = 'data-partisipan-kegiatan-'.now()->format('Y-m-d').'.xlsx';
+
+        return response()->download($tempPath, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-cache, private',
+        ])->deleteFileAfterSend(true);
+    }
+
+    /**
+     * @param  array<int, string>  $headers
+     * @param  array<int, array<int, mixed>>  $rows
+     * @param  array<int, int>  $colWidths
+     */
+    public static function buildXlsxFile(string $filePath, string $sheetName, array $headers, array $rows, array $colWidths = []): void
+    {
+        $zip = new \ZipArchive;
+        if ($zip->open($filePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            throw new \RuntimeException('Gagal membuat berkas XLSX.');
+        }
+
+        $contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            .'<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            .'<Default Extension="xml" ContentType="application/xml"/>'
+            .'<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+            .'<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            .'<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
+            .'</Types>';
+
+        $rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+            .'</Relationships>';
+
+        $workbookRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+            .'<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+            .'</Relationships>';
+
+        $safeSheetName = htmlspecialchars(mb_substr($sheetName, 0, 31), ENT_XML1, 'UTF-8');
+        $workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+            .'<sheets><sheet name="'.$safeSheetName.'" sheetId="1" r:id="rId1"/></sheets>'
+            .'</workbook>';
+
+        $styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .'<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>'
+            .'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill></fills>'
+            .'<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFE2E8F0"/></left><right style="thin"><color rgb="FFE2E8F0"/></right><top style="thin"><color rgb="FFE2E8F0"/></top><bottom style="thin"><color rgb="FFE2E8F0"/></bottom></border></borders>'
+            .'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+            .'<cellXfs count="3">'
+            .'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+            .'<xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>'
+            .'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>'
+            .'</cellXfs>'
+            .'</styleSheet>';
+
+        $colsXml = '';
+        if (! empty($colWidths)) {
+            $colsXml = '<cols>';
+            foreach ($colWidths as $idx => $width) {
+                $colNum = $idx + 1;
+                $colsXml .= '<col min="'.$colNum.'" max="'.$colNum.'" width="'.$width.'" customWidth="1"/>';
+            }
+            $colsXml .= '</cols>';
+        }
+
+        $sheetData = '<sheetData>';
+        $sheetData .= '<row r="1" ht="26" customHeight="1">';
+        foreach ($headers as $colIdx => $header) {
+            $cellRef = self::colLetter($colIdx).'1';
+            $sheetData .= '<c r="'.$cellRef.'" t="inlineStr" s="1"><is><t>'.htmlspecialchars((string) $header, ENT_XML1, 'UTF-8').'</t></is></c>';
+        }
+        $sheetData .= '</row>';
+
+        foreach ($rows as $rowIdx => $row) {
+            $rowNum = $rowIdx + 2;
+            $sheetData .= '<row r="'.$rowNum.'" ht="20" customHeight="1">';
+            foreach ($row as $colIdx => $val) {
+                $cellRef = self::colLetter($colIdx).$rowNum;
+                if (is_int($val) || is_float($val)) {
+                    $sheetData .= '<c r="'.$cellRef.'" s="2"><v>'.$val.'</v></c>';
+                } else {
+                    $escapedVal = htmlspecialchars((string) $val, ENT_XML1, 'UTF-8');
+                    $sheetData .= '<c r="'.$cellRef.'" t="inlineStr" s="2"><is><t>'.$escapedVal.'</t></is></c>';
+                }
+            }
+            $sheetData .= '</row>';
+        }
+        $sheetData .= '</sheetData>';
+
+        $sheet1 = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            .'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+            .$colsXml
+            .$sheetData
+            .'</worksheet>';
+
+        $zip->addFromString('[Content_Types].xml', $contentTypes);
+        $zip->addFromString('_rels/.rels', $rootRels);
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
+        $zip->addFromString('xl/workbook.xml', $workbook);
+        $zip->addFromString('xl/styles.xml', $styles);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $sheet1);
+
+        $zip->close();
+    }
+
+    private static function colLetter(int $colIndex): string
+    {
+        $letter = '';
+        while ($colIndex >= 0) {
+            $letter = chr(($colIndex % 26) + 65).$letter;
+            $colIndex = intdiv($colIndex, 26) - 1;
+        }
+
+        return $letter;
     }
 
     private static function normalizedContact(string $contact, string $contactType): string

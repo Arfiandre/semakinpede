@@ -218,3 +218,69 @@ test('rejected deletion leaves the browser cache intact', async (context) => {
     await assert.rejects(database.deleteServerLeads(lead.id), /belum menghapus/);
     assert.equal(tables.get('leads').has(lead.id), true);
 });
+
+test('updateFavicon and site settings synchronization update browser tab bar icon', async () => {
+    browserStorage();
+    const links = [];
+    globalThis.document = {
+        querySelectorAll: (selector) => links.filter((l) => selector.includes(l.rel)),
+        querySelector: (selector) => links.find((l) => selector.includes(l.rel)) ?? null,
+        createElement: (tag) => {
+            const el = { tag, rel: '', href: '', id: '' };
+            return el;
+        },
+        head: {
+            appendChild: (el) => {
+                links.push(el);
+            },
+        },
+    };
+
+    const databaseUrl = await moduleUrl('lib/db.ts');
+    const settingsModule = await import(await moduleUrl('lib/siteSettingsStorage.ts', { '@/lib/db': databaseUrl }));
+
+    // Initial state: default icon
+    settingsModule.updateFavicon('');
+    assert.equal(links.some((l) => l.href === '/favicon.ico'), true);
+
+    // Sync from server with custom logo
+    const customLogo = 'data:image/png;base64,customIconData';
+    settingsModule.syncSiteSettingsFromServer({ logo_url: customLogo });
+    assert.equal(links.every((l) => l.href === customLogo), true);
+
+    // Get site settings returns active logo
+    const active = settingsModule.getSiteSettings();
+    assert.equal(active.logoUrl, customLogo);
+});
+
+test('xlsxExporter generates a valid OpenXML spreadsheet buffer with correct zip signature', async () => {
+    const exporter = await import(await moduleUrl('lib/xlsxExporter.ts'));
+    const headers = ['No', 'Nama Peserta', 'Sumber Medsos'];
+    const rows = [
+        [1, 'Budi Santoso', 'Instagram'],
+        [2, 'Siti Rahma', 'Telegram'],
+    ];
+    const bytes = exporter.generateXlsx({
+        sheetName: 'Partisipan Kegiatan',
+        headers,
+        rows,
+        colWidths: [6, 24, 16],
+    });
+
+    assert.ok(bytes instanceof Uint8Array);
+    assert.ok(bytes.length > 500);
+
+    // Verify ZIP magic header: PK\x03\x04 (0x50, 0x4B, 0x03, 0x04)
+    assert.equal(bytes[0], 0x50);
+    assert.equal(bytes[1], 0x4B);
+    assert.equal(bytes[2], 0x03);
+    assert.equal(bytes[3], 0x04);
+
+    // Verify column letters helper
+    assert.equal(exporter.getColumnLetter(0), 'A');
+    assert.equal(exporter.getColumnLetter(25), 'Z');
+    assert.equal(exporter.getColumnLetter(26), 'AA');
+
+    // Verify XML escaping helper
+    assert.equal(exporter.escapeXml('<Hello & World>'), '&lt;Hello &amp; World&gt;');
+});

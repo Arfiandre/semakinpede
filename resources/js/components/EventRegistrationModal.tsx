@@ -19,6 +19,8 @@ import {
   ArrowLeft,
   FileCheck,
   AlertCircle,
+  Share2,
+  ChevronDown,
 } from "lucide-react";
 import { EventItem } from "@/types/event";
 import { getSiteSettings } from "@/lib/siteSettingsStorage";
@@ -48,6 +50,8 @@ export default function EventRegistrationModal({
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
+  const [source, setSource] = useState("");
+  const [otherSourceDetail, setOtherSourceDetail] = useState("");
   const [hasAccount, setHasAccount] = useState<"sudah" | "belum">("belum");
 
   // Step 2 Form Data
@@ -77,6 +81,8 @@ export default function EventRegistrationModal({
       setErrorMessage("");
       setIsSubmitting(false);
       setCurrentLeadId("");
+      setSource("");
+      setOtherSourceDetail("");
     }
   }, [isOpen, event]);
 
@@ -159,11 +165,24 @@ export default function EventRegistrationModal({
       return;
     }
 
+    if (!source) {
+      setErrorMessage("Silakan pilih platform media sosial sumber informasi event.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       const activeLeadId = currentLeadId || `lead-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
       setCurrentLeadId(activeLeadId);
+
+      const notesParts = [
+        `Pendaftaran event: "${event.title}". Sudah punya akun: ${hasAccount}`,
+        `Email: ${email.trim()}`,
+      ];
+      if (source === "dan lainnya" && otherSourceDetail.trim()) {
+        notesParts.push(`Sumber medsos lain: ${otherSourceDetail.trim()}`);
+      }
 
       // Simpan lead awal ke IndexedDB & sinkronisasi ke server (menggunakan ID yang konsisten)
       const leadInitial: DBLead = {
@@ -173,9 +192,9 @@ export default function EventRegistrationModal({
         contact: cleanPhone,
         email: email.trim(),
         level: "Peserta Event",
-        source: "event_registration_step1",
+        source: source,
         timestamp: new Date().toISOString(),
-        notes: `Pendaftaran event: "${event.title}". Sudah punya akun: ${hasAccount}`,
+        notes: notesParts.join(". "),
         eventId: event.id,
         eventTitle: event.title,
         hasAccount,
@@ -234,6 +253,14 @@ export default function EventRegistrationModal({
       // Gunakan leadId yang sama dari Step 1 agar memperbarui record (bukan membuat duplikat baru)
       const activeLeadId = currentLeadId || `lead-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`;
 
+      const notesParts = [
+        `Verifikasi Akun Trading untuk event "${event.title}". Akun Demo: ${cleanedDemoAcc}`,
+        ...(email.trim() ? [`Email: ${email.trim()}`] : []),
+      ];
+      if (source === "dan lainnya" && otherSourceDetail.trim()) {
+        notesParts.push(`Sumber medsos lain: ${otherSourceDetail.trim()}`);
+      }
+
       const leadFull: DBLead = {
         id: activeLeadId,
         name: name.trim() || "Peserta Event",
@@ -241,9 +268,9 @@ export default function EventRegistrationModal({
         contact: phone.replace(/[^0-9+]/g, "") || "0812xxxx",
         email: email.trim() || undefined,
         level: "Verifikasi Akun Event Selesai",
-        source: "event_trading_account_submitted",
+        source: source || "instagram",
         timestamp: new Date().toISOString(),
-        notes: `Verifikasi Akun Trading untuk event "${event.title}". Akun Demo: ${cleanedDemoAcc}`,
+        notes: notesParts.join(". "),
         eventId: event.id,
         eventTitle: event.title,
         hasAccount: "sudah",
@@ -374,7 +401,46 @@ export default function EventRegistrationModal({
                 </div>
               </div>
 
-              {/* Field 4: Sudah Punya Akun? */}
+              {/* Field 4: Sumber Informasi Event (Medsos Semakin Pede) */}
+              <div>
+                <label htmlFor="reg-source" className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1.5">
+                  Mengetahui Event Ini Dari Mana? <span className="text-rose-600">*</span>
+                </label>
+                <div className="relative">
+                  <Share2 className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                  <select
+                    id="reg-source"
+                    required
+                    value={source}
+                    onChange={(e) => setSource(e.target.value)}
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-slate-950 text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none bg-white appearance-none cursor-pointer"
+                  >
+                    <option value="" disabled>-- Pilih Platform Medsos Semakin Pede --</option>
+                    <option value="instagram">Instagram</option>
+                    <option value="facebook">Facebook</option>
+                    <option value="threads">Threads</option>
+                    <option value="x">X (Twitter)</option>
+                    <option value="youtube">YouTube</option>
+                    <option value="telegram">Telegram</option>
+                    <option value="dan lainnya">Dan Lainnya</option>
+                  </select>
+                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+                </div>
+
+                {source === "dan lainnya" && (
+                  <div className="mt-2.5">
+                    <input
+                      type="text"
+                      placeholder="Sebutkan platform/sumber lainnya (opsional)..."
+                      value={otherSourceDetail}
+                      onChange={(e) => setOtherSourceDetail(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-slate-950 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-amber-500 focus:outline-none placeholder:text-slate-400"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Field 5: Sudah Punya Akun? */}
               <div>
                 <label className="block text-xs font-bold text-slate-900 uppercase tracking-wider mb-1.5">
                   Sudah Punya Akun Trading? <span className="text-rose-600">*</span>

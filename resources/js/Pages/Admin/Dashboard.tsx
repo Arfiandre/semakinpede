@@ -62,6 +62,7 @@ const STORAGE_KEY = "kfi_leads";
 export default function AdminPage({
   initialLeads,
   initialEvents = [],
+  initialSettings,
 }: DashboardProps) {
   const [activeTab, setActiveTab] = useState<
     "events" | "brokers" | "news" | "settings" | "leads" | "database" | "participants"
@@ -519,7 +520,7 @@ export default function AdminPage({
         {activeTab === "news" && <ForexFactoryNewsManager />}
 
         {/* TAB 4: PENGATURAN LANDING PAGE */}
-        {activeTab === "settings" && <SiteSettingsManager />}
+        {activeTab === "settings" && <SiteSettingsManager initialSettings={initialSettings} />}
 
         {/* TAB 5: DATA LEADS CRM */}
         {activeTab === "leads" && (

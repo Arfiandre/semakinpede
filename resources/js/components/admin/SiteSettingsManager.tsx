@@ -22,18 +22,28 @@ import {
   getSiteSettings,
   saveSiteSettings,
   resetSiteSettings,
+  syncSiteSettingsFromServer,
   DEFAULT_SITE_SETTINGS,
 } from "@/lib/siteSettingsStorage";
 
-export default function SiteSettingsManager() {
+interface SiteSettingsManagerProps {
+  initialSettings?: any;
+}
+
+export default function SiteSettingsManager({ initialSettings }: SiteSettingsManagerProps = {}) {
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setSettings(getSiteSettings());
-  }, []);
+    if (initialSettings) {
+      setSettings(syncSiteSettingsFromServer(initialSettings));
+    } else {
+      setSettings(getSiteSettings());
+    }
+  }, [initialSettings]);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -76,7 +86,7 @@ export default function SiteSettingsManager() {
     showToast("Logo kustom dihapus, kembali ke logo default.");
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!settings.projectTitle.trim()) {
@@ -89,20 +99,34 @@ export default function SiteSettingsManager() {
       return;
     }
 
-    saveSiteSettings(settings);
+    setIsSaving(true);
     setErrorMessage("");
-    showToast("Pengaturan landing page berhasil disimpan dan diperbarui.");
+    try {
+      await saveSiteSettings(settings);
+      showToast("Pengaturan landing page dan logo berhasil disimpan.");
+    } catch {
+      setErrorMessage("Gagal menyimpan pengaturan ke server.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (
       confirm(
         "Kembalikan pengaturan logo, title, keterangan, dan media sosial ke nilai default bawaan?"
       )
     ) {
-      const def = resetSiteSettings();
-      setSettings(def);
-      showToast("Pengaturan telah dikembalikan ke default.");
+      setIsSaving(true);
+      try {
+        const def = await resetSiteSettings();
+        setSettings(def);
+        showToast("Pengaturan telah dikembalikan ke default.");
+      } catch {
+        setErrorMessage("Gagal mereset pengaturan.");
+      } finally {
+        setIsSaving(false);
+      }
     }
   };
 
@@ -449,15 +473,17 @@ export default function SiteSettingsManager() {
             <button
               type="button"
               onClick={handleReset}
-              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors"
+              disabled={isSaving}
+              className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition-colors"
             >
               Kembalikan Default
             </button>
             <button
               type="submit"
-              className="px-6 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-900 text-white font-bold text-xs shadow-md transition-all hover:scale-[1.02]"
+              disabled={isSaving}
+              className="px-6 py-2.5 rounded-xl bg-navy-950 hover:bg-navy-900 disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all hover:scale-[1.02]"
             >
-              Simpan Pengaturan Landing Page
+              {isSaving ? "Menyimpan..." : "Simpan Pengaturan Landing Page"}
             </button>
           </div>
         </form>

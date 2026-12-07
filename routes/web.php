@@ -19,6 +19,11 @@ use Illuminate\Support\Facades\Route;
 // Public Landing Page
 Route::get('/', [LandingController::class, 'index'])->name('home');
 
+// Public Invitation Page
+Route::get('/undangan', function () {
+    return response()->file(resource_path('views/undangan/the_next_market_opportunity.html'));
+})->name('undangan');
+
 // Public Events Feed (Read-only for real-time landing page & modal updates)
 Route::get('/api/events', [EventController::class, 'index'])->name('events.public');
 Route::get('/api/brokers', [BrokerController::class, 'index'])->name('brokers.public');
@@ -67,6 +72,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/leads', [LeadController::class, 'index'])->name('leads.index');
         Route::get('/leads/{id}/evidence/{type}', [LeadController::class, 'evidence'])->name('leads.evidence');
         Route::get('/participants', [LeadController::class, 'participants'])->name('participants.index');
+        Route::get('/participants/export-xlsx', [LeadController::class, 'exportXlsx'])->name('participants.exportXlsx');
         Route::delete('/leads/{id}', [LeadController::class, 'destroy'])->name('leads.destroy');
         Route::delete('/leads', [LeadController::class, 'clearAll'])->name('leads.clearAll');
 

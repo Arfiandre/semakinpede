@@ -12,6 +12,8 @@ import MobileStickyForm from "@/components/MobileStickyForm";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import LatestEventPopupModal from "@/components/LatestEventPopupModal";
 import { Head } from "@inertiajs/react";
+import { useEffect, useState } from "react";
+import { getSiteSettings, syncSiteSettingsFromServer } from "@/lib/siteSettingsStorage";
 
 interface HomeProps {
   events?: any[];
@@ -20,11 +22,25 @@ interface HomeProps {
   news?: any[];
 }
 
-export default function Home({ events = [] }: HomeProps) {
+export default function Home({ events = [], settings }: HomeProps) {
+  const [activeSettings, setActiveSettings] = useState(() => {
+    return settings ? syncSiteSettingsFromServer(settings) : getSiteSettings();
+  });
+
+  useEffect(() => {
+    if (settings) {
+      setActiveSettings(syncSiteSettingsFromServer(settings));
+    }
+  }, [settings]);
+
+  const faviconHref = activeSettings.logoUrl || "/favicon.ico";
+
   return (
     <>
       <Head>
         <title>Semakin Pede: Komunitas Trader Futures Gold, Oil, CPO Indonesia</title>
+        <link rel="icon" href={faviconHref} key="app-favicon" />
+        <link rel="apple-touch-icon" href={faviconHref} key="app-apple-icon" />
         <meta
           name="description"
           content="Semakin Pede: Komunitas trader futures Indonesia. Belajar trading Gold, Oil, CPO bareng mentor BAPPEBTI. Edukasi gratis, diskusi market, komunitas aktif trader Indonesia."

@@ -109,23 +109,48 @@ class DatabaseSeeder extends Seeder
                 $tzWib = new \DateTimeZone('Asia/Jakarta');
                 $todayStart = new \DateTime('today', $tzWib);
 
+                // Hitung pergeseran hari jika tanggal JSON lampau agar jadwal berita tetap mulai per hari ini
+                $firstRawDate = null;
+                foreach ($rawNews as $item) {
+                    if (! empty($item['date'])) {
+                        try {
+                            $d = new \DateTime($item['date']);
+                            $d->setTimezone($tzWib);
+                            if ($firstRawDate === null || $d < $firstRawDate) {
+                                $firstRawDate = $d;
+                            }
+                        } catch (\Exception $e) {
+                        }
+                    }
+                }
+
+                $dayShift = 0;
+                if ($firstRawDate && $firstRawDate < $todayStart) {
+                    $dayShift = (int) $firstRawDate->diff($todayStart)->format('%a');
+                }
+
                 foreach (array_slice($rawNews, 0, 40) as $index => $item) {
-                    $id = 'ff-news-'.md5(($item['title'] ?? '').($item['date'] ?? '').$index);
                     $dateObj = null;
                     $timeFormatted = 'Terkini';
                     $dateFormatted = '';
                     $dayName = 'Hari Ini';
+                    $finalDateRaw = $item['date'] ?? null;
 
                     try {
                         if (! empty($item['date'])) {
                             $dateObj = new \DateTime($item['date']);
                             $dateObj->setTimezone($tzWib);
 
+                            if ($dayShift > 0) {
+                                $dateObj->modify("+{$dayShift} days");
+                            }
+
                             // Batas terbawah adalah per hari ini (>= awal hari ini 00:00:00 WIB)
                             if ($dateObj < $todayStart) {
                                 continue;
                             }
 
+                            $finalDateRaw = $dateObj->format('c');
                             $timeFormatted = $dateObj->format('H:i').' WIB';
                             $dayEng = $dateObj->format('l');
                             $dayName = $days[$dayEng] ?? $dayEng;
@@ -137,12 +162,14 @@ class DatabaseSeeder extends Seeder
                         // ignore date parse error
                     }
 
+                    $id = 'ff-news-'.md5(($item['title'] ?? '').$finalDateRaw.$index);
+
                     EconomicNews::firstOrCreate(
                         ['id' => $id],
                         [
                             'title' => $item['title'] ?? 'Economic Release',
                             'country' => $item['country'] ?? 'USD',
-                            'date_raw' => $item['date'] ?? null,
+                            'date_raw' => $finalDateRaw,
                             'time_formatted' => $timeFormatted,
                             'date_formatted' => $dateFormatted,
                             'day_name' => $dayName,

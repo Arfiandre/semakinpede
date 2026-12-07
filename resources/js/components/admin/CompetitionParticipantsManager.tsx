@@ -26,8 +26,10 @@ import {
   User,
   Image as ImageIcon,
   Calendar,
+  FileSpreadsheet,
 } from "lucide-react";
 import { getAllLeadsDB, deleteLeadDB, deleteServerLeads, loadAuthoritativeLeads, normalizeDBLead } from "@/lib/db";
+import { downloadXlsx } from "@/lib/xlsxExporter";
 
 export interface ParticipantItem {
   id: string;
@@ -63,6 +65,7 @@ export default function CompetitionParticipantsManager({
   const [filterAccount, setFilterAccount] = useState<"all" | "sudah" | "belum">("all");
   const [filterStatus, setFilterStatus] = useState<"all" | "complete" | "initial">("all");
   const [filterEvent, setFilterEvent] = useState<string>("all");
+  const [filterSource, setFilterSource] = useState<string>("all");
 
   // State for Password visibility per participant ID
   const [visiblePasswords, setVisiblePasswords] = useState<Record<string, boolean>>({});
@@ -192,6 +195,73 @@ export default function CompetitionParticipantsManager({
     return Array.from(set);
   }, [participants]);
 
+  // Unique Sources for filter
+  const sourceOptions = useMemo(() => {
+    const set = new Set<string>();
+    participants.forEach((p) => {
+      if (p.source) set.add(p.source);
+    });
+    return Array.from(set);
+  }, [participants]);
+
+  const renderSourceBadge = (source: string) => {
+    const s = (source || "").toLowerCase().trim();
+    if (s === "instagram") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-pink-50 text-pink-700 border border-pink-200">
+          Instagram
+        </span>
+      );
+    }
+    if (s === "facebook") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+          Facebook
+        </span>
+      );
+    }
+    if (s === "threads") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-300">
+          Threads
+        </span>
+      );
+    }
+    if (s === "x") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-900 text-white border border-slate-700">
+          X
+        </span>
+      );
+    }
+    if (s === "youtube") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+          YouTube
+        </span>
+      );
+    }
+    if (s === "telegram") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+          Telegram
+        </span>
+      );
+    }
+    if (s === "dan lainnya" || s === "lainnya") {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200">
+          Dan Lainnya
+        </span>
+      );
+    }
+    return (
+      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] text-slate-500 bg-slate-100 border border-slate-200 font-medium">
+        {source.replace(/_/g, " ")}
+      </span>
+    );
+  };
+
   // Filtered List
   const filteredParticipants = useMemo(() => {
     return participants.filter((p) => {
@@ -202,6 +272,7 @@ export default function CompetitionParticipantsManager({
         p.name.toLowerCase().includes(q) ||
         p.contact.toLowerCase().includes(q) ||
         (p.email && p.email.toLowerCase().includes(q)) ||
+        (p.source && p.source.toLowerCase().includes(q)) ||
         (p.demoAccountNumber && p.demoAccountNumber.toLowerCase().includes(q)) ||
         (p.eventTitle && p.eventTitle.toLowerCase().includes(q));
 
@@ -226,9 +297,14 @@ export default function CompetitionParticipantsManager({
         return false;
       }
 
+      // Filter Source
+      if (filterSource !== "all" && p.source !== filterSource) {
+        return false;
+      }
+
       return true;
     });
-  }, [participants, search, filterAccount, filterStatus, filterEvent]);
+  }, [participants, search, filterAccount, filterStatus, filterEvent, filterSource]);
 
   // Statistics
   const stats = useMemo(() => {
@@ -241,13 +317,15 @@ export default function CompetitionParticipantsManager({
     return { total, sudah, belum, withDemo, withRealScreenshot };
   }, [participants]);
 
-  // Export to CSV
-  const exportCSV = () => {
+  // Export to XLSX (Excel)
+  const exportXLSX = () => {
     const headers = [
       "No",
       "Nama Peserta",
+      "Email Peserta",
       "Kanal Kontak",
       "Nomor Kontak",
+      "Sumber Medsos",
       "Event Lomba",
       "Status Akun Trading",
       "Nomor Akun Demo MT5",
@@ -260,27 +338,30 @@ export default function CompetitionParticipantsManager({
 
     const rows = filteredParticipants.map((p, idx) => [
       idx + 1,
-      `"${p.name.replace(/"/g, '""')}"`,
+      p.name,
+      p.email || "-",
       p.contactType.toUpperCase(),
-      `"${p.contact}"`,
-      `"${(p.eventTitle || "-").replace(/"/g, '""')}"`,
+      p.contact,
+      p.source || "-",
+      p.eventTitle || "-",
       p.hasAccount === "sudah" ? "Sudah Punya Akun" : "Belum Punya Akun",
-      `"${p.demoAccountNumber || "-"}"`,
-      `"${p.demoInvestorPassword || "-"}"`,
+      p.demoAccountNumber || "-",
+      p.demoInvestorPassword || "-",
       p.screenshotRealAccount ? "Ada Screenshot" : "Tidak Ada",
       p.screenshotTransfer ? "Ada Bukti Transfer" : "Tidak Ada",
-      `"${new Date(p.timestamp).toLocaleString("id-ID")}"`,
-      `"${(p.notes || "").replace(/"/g, '""')}"`,
+      new Date(p.timestamp).toLocaleString("id-ID"),
+      p.notes || "",
     ]);
 
-    const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-    const blob = new Blob(["\ufeff" + csvContent], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `data-partisipan-lomba-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const colWidths = [6, 24, 26, 14, 18, 16, 32, 20, 22, 20, 16, 16, 22, 35];
+
+    downloadXlsx({
+      filename: `data-partisipan-kegiatan-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      sheetName: "Partisipan Kegiatan",
+      headers,
+      rows,
+      colWidths,
+    });
   };
 
   // Export to JSON
@@ -331,11 +412,12 @@ export default function CompetitionParticipantsManager({
           </button>
           <button
             type="button"
-            onClick={exportCSV}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-sm"
+            onClick={exportXLSX}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
+            title="Download Data Partisipan format Excel (.xlsx)"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export CSV</span>
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>Export XLSX</span>
           </button>
           <button
             type="button"
@@ -458,6 +540,22 @@ export default function CompetitionParticipantsManager({
               ))}
             </select>
           )}
+
+          {/* Filter Sumber Medsos */}
+          {sourceOptions.length > 0 && (
+            <select
+              value={filterSource}
+              onChange={(e) => setFilterSource(e.target.value)}
+              className="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            >
+              <option value="all">Semua Sumber Medsos</option>
+              {sourceOptions.map((src) => (
+                <option key={src} value={src}>
+                  {src.charAt(0).toUpperCase() + src.slice(1)}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
 
         <div className="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
@@ -465,7 +563,7 @@ export default function CompetitionParticipantsManager({
             Menampilkan <strong>{filteredParticipants.length}</strong> dari{" "}
             <strong>{participants.length}</strong> total partisipan
           </span>
-          {(search || filterAccount !== "all" || filterStatus !== "all" || filterEvent !== "all") && (
+          {(search || filterAccount !== "all" || filterStatus !== "all" || filterEvent !== "all" || filterSource !== "all") && (
             <button
               type="button"
               onClick={() => {
@@ -473,6 +571,7 @@ export default function CompetitionParticipantsManager({
                 setFilterAccount("all");
                 setFilterStatus("all");
                 setFilterEvent("all");
+                setFilterSource("all");
               }}
               className="text-amber-700 hover:text-amber-800 font-bold"
             >
@@ -558,7 +657,7 @@ export default function CompetitionParticipantsManager({
 
                       {/* Kontak */}
                       <td className="px-4 py-3.5">
-                        <div className="flex items-center gap-1.5">
+                        <div className="space-y-1">
                           <a
                             href={waLink}
                             target="_blank"
@@ -571,15 +670,18 @@ export default function CompetitionParticipantsManager({
                           </a>
                         </div>
                       </td>
+                      <td className="px-4 py-3.5 text-slate-700">
+                        <span className="block max-w-[220px] break-all">{p.email || "—"}</span>
+                      </td>
 
-                      {/* Event Lomba */}
+                      {/* Event Lomba & Sumber */}
                       <td className="px-4 py-3.5 max-w-[200px]">
-                        <span className="font-semibold text-slate-800 line-clamp-1 block">
+                        <span className="font-semibold text-slate-800 line-clamp-1 block mb-1">
                           {p.eventTitle || "Trading Semakin Pede Competition"}
                         </span>
-                        <span className="text-[10px] text-slate-400">
-                          {p.source.replace(/_/g, " ")}
-                        </span>
+                        <div>
+                          {renderSourceBadge(p.source)}
+                        </div>
                       </td>
 
                       {/* Status Akun */}
@@ -707,9 +809,6 @@ export default function CompetitionParticipantsManager({
                             </span>
                           )}
                         </div>
-                      </td>
-                      <td className="px-4 py-3.5 text-slate-700">
-                        <span className="block max-w-[220px] break-all">{p.email || "—"}</span>
                       </td>
 
                       {/* Aksi */}
@@ -849,8 +948,12 @@ export default function CompetitionParticipantsManager({
                 <div className="font-bold text-slate-950 text-sm">
                   {detailItem.eventTitle || "Trading Semakin Pede Competition"}
                 </div>
-                <div className="text-[11px] text-slate-600 flex items-center gap-2 pt-1 font-mono">
+                <div className="text-[11px] text-slate-600 flex flex-wrap items-center gap-2 pt-1 font-mono">
                   <span>Waktu Daftar: {new Date(detailItem.timestamp).toLocaleString("id-ID")}</span>
+                  <span className="text-slate-300">•</span>
+                  <span className="flex items-center gap-1 font-sans">
+                    Sumber: {renderSourceBadge(detailItem.source)}
+                  </span>
                 </div>
               </div>
 
@@ -882,6 +985,15 @@ export default function CompetitionParticipantsManager({
                     </a>
                   </div>
                 </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
+                    Alamat Email
+                  </span>
+                  <span className="font-bold text-slate-900 text-xs font-mono break-all block">
+                    {detailItem.email || "-"}
+                  </span>
+                </div>
               </div>
 
               {/* Trading Account Credentials */}
@@ -909,15 +1021,6 @@ export default function CompetitionParticipantsManager({
                       {detailItem.demoInvestorPassword || "Belum diisi"}
                     </span>
                   </div>
-                </div>
-
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">
-                    Alamat Email
-                  </span>
-                  <span className="font-bold text-slate-900 text-xs font-mono break-all block">
-                    {detailItem.email || "-"}
-                  </span>
                 </div>
               </div>
 

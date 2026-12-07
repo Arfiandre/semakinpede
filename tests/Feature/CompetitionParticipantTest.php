@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Tests\TestCase;
 
 class CompetitionParticipantTest extends TestCase
@@ -339,5 +340,196 @@ class CompetitionParticipantTest extends TestCase
                 "Event {$item->title} pada {$item->date_raw} lebih lampau dari hari ini."
             );
         }
+    }
+
+    public function test_competition_registration_persists_social_media_sources(): void
+    {
+        $sources = ['instagram', 'facebook', 'threads', 'x', 'youtube', 'telegram', 'dan lainnya'];
+
+        foreach ($sources as $index => $source) {
+            $payload = [
+                'name' => "Peserta Medsos {$source}",
+                'contactType' => 'wa',
+                'contact' => "0812999000{$index}",
+                'level' => 'Peserta Event',
+                'source' => $source,
+                'eventId' => 'event-trading-competition-okt-2026',
+                'eventTitle' => 'Trading Semakin Pede Competition',
+                'hasAccount' => 'sudah',
+                'notes' => "Mendaftar dari {$source}",
+            ];
+
+            $response = $this->postJson('/api/leads', $payload);
+            $response->assertStatus(201);
+            $response->assertJson(['success' => true]);
+
+            $this->assertDatabaseHas('leads', [
+                'name' => "Peserta Medsos {$source}",
+                'source' => $source,
+                'event_id' => 'event-trading-competition-okt-2026',
+            ]);
+        }
+
+        $user = User::factory()->create();
+        $apiResponse = $this->actingAs($user)->getJson('/api/participants');
+        $apiResponse->assertStatus(200);
+
+        $data = $apiResponse->json();
+        $this->assertGreaterThanOrEqual(count($sources), count($data));
+
+        $foundSources = array_column($data, 'source');
+        foreach ($sources as $source) {
+            $this->assertContains($source, $foundSources);
+        }
+    }
+
+    public function test_competition_registration_step2_preserves_social_source(): void
+    {
+        $leadId = 'lead-test-medsos-step';
+
+        // Step 1: Initial RSVP with source 'instagram'
+        $step1Payload = [
+            'id' => $leadId,
+            'name' => 'Peserta Instagram',
+            'contactType' => 'wa',
+            'contact' => '081277788899',
+            'level' => 'Peserta Event',
+            'source' => 'instagram',
+            'eventId' => 'event-trading-competition-okt-2026',
+            'eventTitle' => 'Trading Semakin Pede Competition',
+            'hasAccount' => 'sudah',
+            'notes' => 'Pendaftaran event: Trading Semakin Pede Competition. Sudah punya akun: sudah',
+        ];
+
+        $response1 = $this->postJson('/api/leads', $step1Payload);
+        $response1->assertStatus(201);
+
+        $this->assertDatabaseHas('leads', [
+            'name' => 'Peserta Instagram',
+            'source' => 'instagram',
+        ]);
+
+        // Step 2: Submit demo account and screenshots with source 'instagram'
+        $step2Payload = [
+            'id' => $leadId,
+            'name' => 'Peserta Instagram',
+            'contactType' => 'wa',
+            'contact' => '081277788899',
+            'level' => 'Verifikasi Akun Event Selesai',
+            'source' => 'instagram',
+            'eventId' => 'event-trading-competition-okt-2026',
+            'eventTitle' => 'Trading Semakin Pede Competition',
+            'hasAccount' => 'sudah',
+            'demoAccountNumber' => '654321',
+            'demoInvestorPassword' => 'Investor654',
+            'screenshotRealAccount' => 'real.png',
+            'screenshotTransfer' => 'transfer.png',
+        ];
+
+        $response2 = $this->postJson('/api/leads', $step2Payload);
+        $response2->assertStatus(200);
+
+        $this->assertDatabaseHas('leads', [
+            'name' => 'Peserta Instagram',
+            'source' => 'instagram',
+            'demo_account_number' => '654321',
+            'demo_investor_password' => 'Investor654',
+        ]);
+
+        $user = User::factory()->create();
+        $apiResponse = $this->actingAs($user)->getJson('/api/participants');
+        $apiResponse->assertStatus(200);
+
+        $apiResponse->assertJsonFragment([
+            'name' => 'Peserta Instagram',
+            'source' => 'instagram',
+            'demo_account_number' => '654321',
+        ]);
+    }
+
+    public function test_admin_export_participants_xlsx_requires_auth(): void
+    {
+        $response = $this->get('/api/participants/export-xlsx');
+        $this->assertContains($response->status(), [302, 401]);
+    }
+
+    public function test_admin_can_export_participants_xlsx(): void
+    {
+        $user = User::factory()->create();
+
+        Lead::create([
+            'id' => 'partisipan-export-test-1',
+            'name' => 'Peserta Ekspor Excel',
+            'contact_type' => 'wa',
+            'contact' => '081233344455',
+            'email' => 'peserta.excel@example.com',
+            'level' => 'Peserta Event',
+            'source' => 'instagram',
+            'event_id' => 'event-lomba-1',
+            'event_title' => 'Lomba Trading Akbar 2026',
+            'has_account' => 'sudah',
+            'demo_account_number' => '888999',
+            'demo_investor_password' => 'Pass888',
+            'notes' => 'Catatan peserta untuk tes ekspor',
+            'submitted_at' => now(),
+        ]);
+
+        $response = $this->actingAs($user)->get('/api/participants/export-xlsx');
+        $response->assertStatus(200);
+        $response->assertHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        $this->assertStringContainsString('attachment; filename=', (string) $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('.xlsx', (string) $response->headers->get('Content-Disposition'));
+
+        /** @var BinaryFileResponse $binaryResponse */
+        $binaryResponse = $response->baseResponse;
+        $filePath = $binaryResponse->getFile()->getPathname();
+        $this->assertFileExists($filePath);
+
+        $zip = new \ZipArchive;
+        $this->assertTrue($zip->open($filePath));
+        $this->assertNotFalse($zip->locateName('[Content_Types].xml'));
+        $this->assertNotFalse($zip->locateName('xl/workbook.xml'));
+        $this->assertNotFalse($zip->locateName('xl/worksheets/sheet1.xml'));
+
+        $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $this->assertStringContainsString('Peserta Ekspor Excel', $sheetXml);
+        $this->assertStringContainsString('Email Peserta', $sheetXml);
+        $this->assertStringContainsString('peserta.excel@example.com', $sheetXml);
+        $this->assertStringContainsString('888999', $sheetXml);
+        $this->assertStringContainsString('Lomba Trading Akbar 2026', $sheetXml);
+        $zip->close();
+    }
+
+    public function test_event_registration_saves_and_returns_email(): void
+    {
+        $payload = [
+            'name' => 'Budi Santoso Email',
+            'contactType' => 'wa',
+            'contact' => '081234567891',
+            'email' => 'budi.santoso@example.com',
+            'level' => 'Peserta Event',
+            'source' => 'instagram',
+            'eventId' => 'event-trading-competition-okt-2026',
+            'eventTitle' => 'Trading Semakin Pede Competition',
+            'hasAccount' => 'sudah',
+        ];
+
+        $response = $this->postJson('/api/leads', $payload);
+        $response->assertStatus(201);
+        $response->assertJson(['success' => true]);
+
+        $this->assertDatabaseHas('leads', [
+            'name' => 'Budi Santoso Email',
+            'email' => 'budi.santoso@example.com',
+            'contact' => '081234567891',
+        ]);
+
+        $user = User::factory()->create();
+        $apiResponse = $this->actingAs($user)->getJson('/api/participants');
+        $apiResponse->assertStatus(200);
+        $apiResponse->assertJsonFragment([
+            'name' => 'Budi Santoso Email',
+            'email' => 'budi.santoso@example.com',
+        ]);
     }
 }

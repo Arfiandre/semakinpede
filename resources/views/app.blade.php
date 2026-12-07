@@ -7,6 +7,22 @@
 
         <title inertia>{{ config('app.name', 'Semakin Pede - Komunitas Futures') }}</title>
 
+        @php
+            $faviconUrl = asset('favicon.ico');
+            try {
+                if (\Illuminate\Support\Facades\Schema::hasTable('site_settings')) {
+                    $setting = \App\Models\SiteSetting::select('logo_url')->first();
+                    if (!empty($setting?->logo_url)) {
+                        $faviconUrl = $setting->logo_url;
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fallback ke favicon bawaan jika database belum siap
+            }
+        @endphp
+        <link rel="icon" id="app-favicon" href="{{ $faviconUrl }}">
+        <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
+
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
