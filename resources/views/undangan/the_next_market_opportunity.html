@@ -127,90 +127,6 @@
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
 
-    <!-- INTERACTIVE SLUG SIMULATOR BAR (Collapsible Top Console) -->
-    <div id="slug-simulator" class="sticky top-0 z-50 bg-navy-950/95 backdrop-blur-xl border-b border-gold-400/40 shadow-[0_10px_30px_rgba(0,0,0,0.65)] transition-all duration-300">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <!-- Simulator Header Toggle -->
-            <div class="flex items-center justify-between py-2.5 gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-gold-400/15 border border-gold-400/40 text-gold-300 text-[11px] font-bold uppercase tracking-wider shrink-0">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> Mode Simulasi Slug
-                    </span>
-                    <span class="text-xs text-slate-300 truncate hidden sm:inline">
-                        Preview URL: <code id="sim-url-display" class="text-gold-300 font-mono bg-navy-900 px-2 py-0.5 rounded border border-gold-400/20">s.id/seminarinvestasi2026?to=andi-pratama</code>
-                    </span>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button onclick="copySimulatedSlugLink()" class="px-3 py-1.5 rounded-lg bg-gold-400 hover:bg-gold-300 text-navy-950 font-bold text-xs transition-colors flex items-center gap-1.5 shadow">
-                        <i class="fa-regular fa-copy"></i>
-                        <span>Salin Link Tamu</span>
-                    </button>
-                    <button id="toggle-sim-btn" onclick="toggleSimulatorPanel()" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 border border-gold-400/25 text-gold-200 text-xs font-semibold flex items-center gap-1">
-                        <span id="toggle-sim-label">Sembunyikan</span>
-                        <i id="toggle-sim-icon" class="fa-solid fa-chevron-up text-[10px]"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Collapsible Controls Body -->
-            <div id="sim-panel-body" class="pb-3.5 pt-1 border-t border-gold-400/15">
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <!-- Custom Slug Input -->
-                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
-                        <label for="slug-input" class="text-xs font-semibold text-gold-200 shrink-0">
-                            Slug Nama Tamu:
-                        </label>
-                        <div class="relative flex-1 flex items-center">
-                            <span class="px-3 py-2 rounded-l-xl bg-navy-900 border border-r-0 border-gold-400/30 text-slate-400 font-mono text-xs select-none">
-                                ?to=
-                            </span>
-                            <input type="text" id="slug-input" value="andi-pratama" placeholder="contoh: dr-hendrawan-wijaya"
-                                class="w-full px-3 py-2 rounded-r-xl bg-navy-900/90 border border-gold-400/30 text-gold-200 font-mono text-xs focus:outline-none focus:border-gold-400">
-                        </div>
-                    </div>
-
-                    <!-- Admin WhatsApp Number Simulator -->
-                    <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
-                        <label for="admin-wa-input" class="text-xs font-semibold text-emerald-300 shrink-0 flex items-center gap-1.5">
-                            <i class="fa-brands fa-whatsapp"></i> No. WA Admin:
-                        </label>
-                        <div class="relative flex-1 flex items-center">
-                            <span class="px-2.5 py-2 rounded-l-xl bg-navy-900 border border-r-0 border-emerald-500/30 text-emerald-400 font-mono text-xs select-none">
-                                wa.me/
-                            </span>
-                            <input type="tel" id="admin-wa-input" value="6281234567890" placeholder="6281234567890"
-                                class="w-full px-3 py-2 rounded-r-xl bg-navy-900/90 border border-emerald-500/30 text-emerald-200 font-mono text-xs focus:outline-none focus:border-emerald-400">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Quick Preset VIP Chips & Live WA Preview -->
-                <div class="mt-2.5 pt-2.5 border-t border-gold-400/10 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <span class="text-[11px] text-slate-400 mr-1">Preset VIP:</span>
-                        <button type="button" onclick="applyPresetSlug('andi-pratama')" class="preset-chip px-2.5 py-1 rounded-lg text-[11px] font-mono bg-navy-800 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-colors">
-                            andi-pratama
-                        </button>
-                        <button type="button" onclick="applyPresetSlug('ibu-clarissa-tan')" class="preset-chip px-2.5 py-1 rounded-lg text-[11px] font-mono bg-navy-800 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-colors">
-                            ibu-clarissa-tan
-                        </button>
-                        <button type="button" onclick="applyPresetSlug('bapak-hendra-kusuma')" class="preset-chip px-2.5 py-1 rounded-lg text-[11px] font-mono bg-navy-800 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-colors">
-                            bapak-hendra-kusuma
-                        </button>
-                        <button type="button" onclick="applyPresetSlug('dr-rizky-maulana')" class="preset-chip px-2.5 py-1 rounded-lg text-[11px] font-mono bg-navy-800 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-colors">
-                            dr-rizky-maulana
-                        </button>
-                    </div>
-
-                    <div class="flex items-center gap-2 text-[11px] text-slate-300 bg-navy-900/90 px-3 py-1.5 rounded-lg border border-emerald-500/25 min-w-0">
-                        <span class="text-emerald-400 font-semibold shrink-0">Target WA:</span>
-                        <code id="sim-wa-target-preview" class="text-emerald-200 font-mono truncate">https://wa.me/6281234567890?text=Halo%20admin...</code>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Navigation Bar -->
     <header id="navbar" class="sticky top-0 z-40 transition-all duration-300 border-b border-gold-400/15 bg-navy-950/80 backdrop-blur-md">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1000,16 +916,10 @@
 
         function updateWaPreviewUI() {
             const waText = buildConfirmationWaMessage();
-            const waUrl = buildConfirmationWaUrl();
 
             const msgPreviewEl = document.getElementById('wa-message-preview');
             if (msgPreviewEl) {
                 msgPreviewEl.textContent = `"${waText}"`;
-            }
-
-            const targetPreviewEl = document.getElementById('sim-wa-target-preview');
-            if (targetPreviewEl) {
-                targetPreviewEl.textContent = waUrl;
             }
         }
 
@@ -1034,10 +944,8 @@
             const confirmGuestEl = document.getElementById('confirm-guest-name');
             if (confirmGuestEl) confirmGuestEl.textContent = formalName;
 
-            // Update Simulator Bar & Share Modal URLs
+            // Update Share Modal URLs
             const shortUrl = `s.id/seminarinvestasi2026?to=${cleanSlug}`;
-            const simUrlEl = document.getElementById('sim-url-display');
-            if (simUrlEl) simUrlEl.textContent = shortUrl;
 
             const modalShareGuestEl = document.getElementById('modal-share-guest');
             if (modalShareGuestEl) modalShareGuestEl.textContent = directName;
@@ -1054,18 +962,6 @@
 
             // Update WhatsApp Live Preview
             updateWaPreviewUI();
-
-            // Highlight active preset chip
-            document.querySelectorAll('.preset-chip').forEach(btn => {
-                const chipSlug = btn.textContent.trim();
-                if (chipSlug === cleanSlug) {
-                    btn.classList.add('bg-gold-400', 'text-navy-950', 'font-bold');
-                    btn.classList.remove('bg-navy-800', 'text-gold-200');
-                } else {
-                    btn.classList.remove('bg-gold-400', 'text-navy-950', 'font-bold');
-                    btn.classList.add('bg-navy-800', 'text-gold-200');
-                }
-            });
 
             // Sync URL query parameter safely without reloading
             if (syncBrowserUrl && window.history && window.history.replaceState) {
@@ -1097,29 +993,6 @@
         }
 
         // Exposed Global Functions for Inline Handlers
-        window.applyPresetSlug = function(slug) {
-            const slugInput = document.getElementById('slug-input');
-            if (slugInput) {
-                slugInput.value = slug;
-            }
-            updateInvitationPersonalization(slug, true);
-            showToast(`Undangan disesuaikan untuk ${currentFormalName}`, 'gold');
-        };
-
-        window.toggleSimulatorPanel = function() {
-            const body = document.getElementById('sim-panel-body');
-            const label = document.getElementById('toggle-sim-label');
-            const icon = document.getElementById('toggle-sim-icon');
-            if (!body) return;
-
-            const isHidden = body.classList.toggle('hidden');
-            if (label) label.textContent = isHidden ? 'Tampilkan' : 'Sembunyikan';
-            if (icon) {
-                icon.classList.toggle('fa-chevron-up', !isHidden);
-                icon.classList.toggle('fa-chevron-down', isHidden);
-            }
-        };
-
         function copyTextToClipboard(text, successMsg) {
             const textarea = document.createElement('textarea');
             textarea.value = text;
@@ -1136,11 +1009,6 @@
             }
             document.body.removeChild(textarea);
         }
-
-        window.copySimulatedSlugLink = function() {
-            const link = `https://s.id/seminarinvestasi2026?to=${currentSlug}`;
-            copyTextToClipboard(link, `Link undangan khusus (${link}) berhasil disalin!`);
-        };
 
         window.copyInviteLink = function() {
             const link = `https://s.id/seminarinvestasi2026?to=${currentSlug}`;
@@ -1421,23 +1289,6 @@
         // Initialize Everything Safely
         function initApp() {
             const initialSlug = resolveInitialSlugFromUrl();
-            const slugInput = document.getElementById('slug-input');
-            const adminWaInput = document.getElementById('admin-wa-input');
-
-            if (slugInput) {
-                slugInput.value = initialSlug;
-                slugInput.addEventListener('input', (e) => {
-                    updateInvitationPersonalization(e.target.value, true);
-                });
-            }
-
-            if (adminWaInput) {
-                currentAdminWa = sanitizeWaNumber(adminWaInput.value);
-                adminWaInput.addEventListener('input', (e) => {
-                    currentAdminWa = sanitizeWaNumber(e.target.value);
-                    updateWaPreviewUI();
-                });
-            }
 
             // Close modals on backdrop click
             ['speaker-modal', 'share-modal'].forEach(id => {
