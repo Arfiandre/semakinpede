@@ -11,37 +11,43 @@ class InvitationController extends Controller
 {
     public function __invoke(Request $request): Response
     {
-        $guestName = $this->guestName($request);
+        $slug = $this->guestSlug($request);
+        $guestName = $this->guestName($slug);
+        $personalizedTitle = $guestName === '' ? null : 'Undangan untuk '.$guestName;
         $metadata = view('undangan.share-metadata', [
-            'title' => $guestName === ''
-                ? 'Undangan The Next Market Opportunity'
-                : 'Undangan untuk '.$guestName,
+            'pageTitle' => $personalizedTitle ?? 'The Next Market Opportunity: ARE YOU READY?',
+            'title' => $personalizedTitle ?? 'Undangan The Next Market Opportunity',
+            'previewUrl' => route('undangan', $personalizedTitle === null ? [] : ['to' => $slug]),
         ])->render();
         $page = File::get(resource_path('views/undangan/the_next_market_opportunity.html'));
+        $pageWithMetadata = preg_replace_callback('~<title>[^<]*</title>~', static fn (): string => $metadata, $page, 1);
 
-        return response(Str::replaceFirst('</title>', "</title>\n".$metadata, $page))
+        return response($pageWithMetadata ?? $page)
             ->header('Cache-Control', 'private, no-store');
     }
 
-    private function guestName(Request $request): string
+    private function guestSlug(Request $request): string
     {
         // Read the original query so the invitation's leading-space convention survives TrimStrings.
         parse_str((string) $request->server('QUERY_STRING', ''), $query);
 
         foreach (['to', 'tamu', 'guest'] as $parameter) {
             $slug = $query[$parameter] ?? null;
-            if (! is_string($slug) || $slug === '') {
-                continue;
+            if (is_string($slug) && $slug !== '') {
+                return $slug;
             }
-
-            $name = trim(preg_replace('/[\s_-]+/u', ' ', $slug) ?? '');
-            if (! str_starts_with($slug, ' ')) {
-                $name = preg_replace('/^(?:bapak|pak|bpk|ibu)\.?(?: |$)/i', '', $name) ?? '';
-            }
-
-            return Str::title($name);
         }
 
         return '';
+    }
+
+    private function guestName(string $slug): string
+    {
+        $name = trim(preg_replace('/[\s_-]+/u', ' ', $slug) ?? '');
+        if (! str_starts_with($slug, ' ')) {
+            $name = preg_replace('/^(?:bapak|pak|bpk|ibu)\.?(?: |$)/i', '', $name) ?? '';
+        }
+
+        return Str::title($name);
     }
 }
