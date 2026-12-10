@@ -755,6 +755,7 @@
         }
 
         function formatGuestNames(guestName) {
+            const hasEmptyFirstWord = guestName.startsWith(' ');
             const honorificMap = {
                 'dr': 'Dr.',
                 'drs': 'Drs.',
@@ -793,13 +794,14 @@
             if (tokens.length === 0) {
                 return {
                     directName: '',
-                    formalName: ''
+                    formalName: '',
+                    introductoryName: ''
                 };
             }
 
             const formattedTokens = tokens.map((word, idx) => {
                 const lower = word.toLowerCase().replace(/\./g, '');
-                if (idx === 0 && honorificMap[lower]) {
+                if (idx === 0 && !hasEmptyFirstWord && honorificMap[lower]) {
                     return honorificMap[lower];
                 }
                 if (idx > 0 && academicSuffixMap[lower]) {
@@ -811,14 +813,16 @@
             const fullFormatted = formattedTokens.join(' ').replace(/ *\n */g, '\n');
             const firstNamePart = formattedTokens[0];
 
-            if (firstNamePart === 'Bapak' || firstNamePart === 'Ibu') {
+            if (!hasEmptyFirstWord && (firstNamePart === 'Bapak' || firstNamePart === 'Ibu')) {
                 const directName = fullFormatted.slice(firstNamePart.length).trim();
-                return { directName, formalName: directName ? fullFormatted : '' };
+                const formalName = directName ? fullFormatted : '';
+                return { directName, formalName, introductoryName: formalName };
             }
 
             return {
                 directName: fullFormatted,
-                formalName: 'Bapak/Ibu ' + fullFormatted
+                formalName: 'Bapak/Ibu ' + fullFormatted,
+                introductoryName: fullFormatted
             };
         }
 
@@ -848,8 +852,8 @@
         }
 
         function updateInvitationPersonalization(rawInput, syncBrowserUrl = true) {
-            const guestName = rawInput.replace(/\r\n?/g, '\n').trim();
-            const { directName, formalName } = formatGuestNames(guestName);
+            const guestName = rawInput.replace(/\r\n?/g, '\n').trimEnd();
+            const { directName, formalName, introductoryName } = formatGuestNames(guestName);
             const vipCode = generateVipCodeFromName(directName);
 
             currentGuestName = directName ? guestName : '';
@@ -862,7 +866,7 @@
             if (guestDisplayEl) guestDisplayEl.textContent = directName;
 
             const guestInlineEl = document.getElementById('guest-inline-name');
-            if (guestInlineEl) guestInlineEl.textContent = formalName.replace(/\n+/g, ' ');
+            if (guestInlineEl) guestInlineEl.textContent = introductoryName.replace(/\n+/g, ' ');
 
             // Update Confirmation Section Name
             const confirmGuestEl = document.getElementById('confirm-guest-name');

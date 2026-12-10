@@ -312,14 +312,15 @@ test('invitation keeps the introductory name inline and preserves line breaks in
     };
 
     runInNewContext(`${invitationScript}
-        updateInvitationPersonalization(resolveInitialSlugFromUrl(), false);
+        window.renderInvitation = () => updateInvitationPersonalization(resolveInitialSlugFromUrl(), false);
         copyTextToClipboard = url => { window.copiedUrl = url; };
     `, { document, window, URL, URLSearchParams });
+    window.renderInvitation();
     window.copyInviteLink();
     window.shareToWhatsApp();
 
     assert.equal(name.textContent, 'Budi & Ani\nCitra');
-    assert.equal(inlineName.textContent, 'Bapak/Ibu Budi & Ani Citra');
+    assert.equal(inlineName.textContent, 'Budi & Ani Citra');
     assert.equal(confirmation.textContent, 'Bapak/Ibu Budi & Ani\nCitra');
     const copiedUrl = new URL(window.copiedUrl);
     assert.equal(copiedUrl.origin, window.location.origin);
@@ -327,4 +328,20 @@ test('invitation keeps the introductory name inline and preserves line breaks in
     assert.equal(copiedUrl.searchParams.get('to'), 'Budi & Ani\nCitra');
     assert.equal(preview.textContent, window.copiedUrl);
     assert.ok(new URL(window.whatsAppUrl).searchParams.get('text').endsWith(window.copiedUrl));
+
+    window.location.search = '?to=pak-budi%0A%26%20Ani';
+    window.renderInvitation();
+    assert.equal(name.textContent, 'Budi\n& Ani');
+    assert.equal(inlineName.textContent, 'Bapak Budi & Ani');
+
+    window.location.search = '?to=Dr.-Ani';
+    window.renderInvitation();
+    assert.equal(inlineName.textContent, 'Dr. Ani');
+
+    window.location.search = '?to=%20Lisda%0A%26%20Delvin';
+    window.renderInvitation();
+    window.copyInviteLink();
+    assert.equal(name.textContent, 'Lisda\n& Delvin');
+    assert.equal(inlineName.textContent, 'Lisda & Delvin');
+    assert.equal(new URL(window.copiedUrl).searchParams.get('to'), ' Lisda\n& Delvin');
 });
