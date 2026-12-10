@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrokerController;
 use App\Http\Controllers\DatabaseBackupController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\SettingController;
@@ -20,9 +21,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [LandingController::class, 'index'])->name('home');
 
 // Public Invitation Page
-Route::get('/undangan', function () {
-    return response()->file(resource_path('views/undangan/the_next_market_opportunity.html'));
-})->name('undangan');
+Route::get('/undangan', InvitationController::class)->name('undangan');
 
 // Public Events Feed (Read-only for real-time landing page & modal updates)
 Route::get('/api/events', [EventController::class, 'index'])->name('events.public');

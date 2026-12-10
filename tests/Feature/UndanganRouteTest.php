@@ -13,10 +13,34 @@ class UndanganRouteTest extends TestCase
     {
         $response = $this->get('/undangan');
 
-        $response->assertOk();
-        $this->assertStringContainsString(
-            'The Next Market Opportunity: ARE YOU READY?',
-            file_get_contents($response->baseResponse->getFile()->getPathname())
-        );
+        $response->assertOk()
+            ->assertSee('The Next Market Opportunity: ARE YOU READY?')
+            ->assertSee('<meta property="og:title" content="Undangan The Next Market Opportunity">', false);
+    }
+
+    public function test_invitation_preview_title_displays_the_guest_name_from_the_url(): void
+    {
+        $response = $this->get('/undangan?to=Ibu-Lisda%0A%26%20Delvin');
+
+        $response->assertOk()
+            ->assertSee('<meta property="og:title" content="Undangan untuk Lisda &amp; Delvin">', false)
+            ->assertSee('<meta property="og:url" content="'.route('undangan').'">', false)
+            ->assertSee('<meta property="og:image" content="'.asset('undangan-preview.jpg').'">', false);
+    }
+
+    public function test_invitation_preview_preserves_a_name_after_an_empty_salutation(): void
+    {
+        $response = $this->get('/undangan?tamu=%20Pak%20Arif');
+
+        $response->assertOk()
+            ->assertSee('<meta property="og:title" content="Undangan untuk Pak Arif">', false);
+    }
+
+    public function test_invitation_preview_escapes_quotes_in_the_guest_name(): void
+    {
+        $response = $this->get('/undangan?guest=Rani%22%20Putri');
+
+        $response->assertOk()
+            ->assertSee('<meta property="og:title" content="Undangan untuk Rani&quot; Putri">', false);
     }
 }
