@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { transformWithOxc } from 'vite';
 
 let moduleSequence = 0;
@@ -283,4 +284,44 @@ test('xlsxExporter generates a valid OpenXML spreadsheet buffer with correct zip
 
     // Verify XML escaping helper
     assert.equal(exporter.escapeXml('<Hello & World>'), '&lt;Hello &amp; World&gt;');
+});
+
+test('invitation displays line breaks and keeps ampersands in copied and WhatsApp links', async () => {
+    const html = await readFile(new URL('../resources/views/undangan/the_next_market_opportunity.html', import.meta.url), 'utf8');
+    const invitationScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
+        .find(([, script]) => script.includes('function updateInvitationPersonalization'))[1];
+    const name = { textContent: '' };
+    const confirmation = { textContent: '' };
+    const preview = { textContent: '' };
+    const document = {
+        readyState: 'loading',
+        addEventListener() {},
+        getElementById(id) {
+            return {
+                'guest-display-name': name,
+                'confirm-guest-name': confirmation,
+                'modal-share-url': preview,
+            }[id] ?? null;
+        },
+    };
+    const window = {
+        location: new URL('https://example.com/undangan?to=Budi%20%26%20Ani%0ACitra'),
+        open(url) { this.whatsAppUrl = url; },
+    };
+
+    runInNewContext(`${invitationScript}
+        updateInvitationPersonalization(resolveInitialSlugFromUrl(), false);
+        copyTextToClipboard = url => { window.copiedUrl = url; };
+    `, { document, window, URL, URLSearchParams });
+    window.copyInviteLink();
+    window.shareToWhatsApp();
+
+    assert.equal(name.textContent, 'Budi & Ani\nCitra');
+    assert.equal(confirmation.textContent, 'Bapak/Ibu Budi & Ani\nCitra');
+    const copiedUrl = new URL(window.copiedUrl);
+    assert.equal(copiedUrl.origin, window.location.origin);
+    assert.equal(copiedUrl.pathname, '/undangan');
+    assert.equal(copiedUrl.searchParams.get('to'), 'Budi & Ani\nCitra');
+    assert.equal(preview.textContent, window.copiedUrl);
+    assert.ok(new URL(window.whatsAppUrl).searchParams.get('text').endsWith(window.copiedUrl));
 });
