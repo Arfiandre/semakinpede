@@ -862,7 +862,7 @@
             if (guestDisplayEl) guestDisplayEl.textContent = directName;
 
             const guestInlineEl = document.getElementById('guest-inline-name');
-            if (guestInlineEl) guestInlineEl.textContent = formalName;
+            if (guestInlineEl) guestInlineEl.textContent = formalName.replace(/\n+/g, ' ');
 
             // Update Confirmation Section Name
             const confirmGuestEl = document.getElementById('confirm-guest-name');

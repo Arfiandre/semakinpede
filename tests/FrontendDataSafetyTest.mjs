@@ -286,11 +286,12 @@ test('xlsxExporter generates a valid OpenXML spreadsheet buffer with correct zip
     assert.equal(exporter.escapeXml('<Hello & World>'), '&lt;Hello &amp; World&gt;');
 });
 
-test('invitation displays line breaks and keeps ampersands in copied and WhatsApp links', async () => {
+test('invitation keeps the introductory name inline and preserves line breaks in guest names and links', async () => {
     const html = await readFile(new URL('../resources/views/undangan/the_next_market_opportunity.html', import.meta.url), 'utf8');
     const invitationScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)]
         .find(([, script]) => script.includes('function updateInvitationPersonalization'))[1];
     const name = { textContent: '' };
+    const inlineName = { textContent: '' };
     const confirmation = { textContent: '' };
     const preview = { textContent: '' };
     const document = {
@@ -299,6 +300,7 @@ test('invitation displays line breaks and keeps ampersands in copied and WhatsAp
         getElementById(id) {
             return {
                 'guest-display-name': name,
+                'guest-inline-name': inlineName,
                 'confirm-guest-name': confirmation,
                 'modal-share-url': preview,
             }[id] ?? null;
@@ -317,6 +319,7 @@ test('invitation displays line breaks and keeps ampersands in copied and WhatsAp
     window.shareToWhatsApp();
 
     assert.equal(name.textContent, 'Budi & Ani\nCitra');
+    assert.equal(inlineName.textContent, 'Bapak/Ibu Budi & Ani Citra');
     assert.equal(confirmation.textContent, 'Bapak/Ibu Budi & Ani\nCitra');
     const copiedUrl = new URL(window.copiedUrl);
     assert.equal(copiedUrl.origin, window.location.origin);
