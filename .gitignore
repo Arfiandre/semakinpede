@@ -5,9 +5,6 @@
 .env.production
 .phpactor.json
 .phpunit.result.cache
-/.codex
-/.cursor/
-/.freebuff/
 /.idea
 /.nova
 /.phpunit.cache
@@ -31,28 +28,54 @@ Thumbs.db
 powershell.cmd
 
 # Local AI agent instructions, skills, and configuration
+/.agent/
 /.agents/
 /.ai/
+/.antigravity/
+/.augment/
 /.claude/
-/.gemini/
-/.windsurf/
+/.claude.json
 /.clinerules/
+/.codex
+/.continue/
+/.copilot/
+/.cursor/
+/.freebuff/
+/.gemini/
+/.junie/
+/.kiro/
+/.opencode/
+/.qwen/
 /.roo/
+/.trae/
+/.windsurf/
 AGENTS.md
 AGENTS.override.md
 CLAUDE.md
 CLAUDE.local.md
 GEMINI.md
+QWEN.md
+/.aider*
+/.aiignore
+/.codeiumignore
+/.cursorignore
+/.cursorindexingignore
 /.cursorrules
+/.geminiignore
 /.windsurfrules
 /.mcp.json
 /.mcp-server.json
 /mcp.json
+/opencode.json
+/opencode.jsonc
+/skills-lock.json
 /boost.json
 /.github/copilot-instructions.md
+/.github/agents/
+/.github/chatmodes/
 /.github/instructions/
 /.github/prompts/
-/.aider*
+/.github/skills/
 
 # Local project documentation
 /TECH_STACK.md
