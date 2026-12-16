@@ -8,10 +8,10 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
-    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <!-- Google Fonts: Playfair Display, Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -22,10 +22,10 @@
                 extend: {
                     colors: {
                         navy: {
-                            950: '#060A17',
-                            900: '#0B132B',
-                            800: '#1C2541',
-                            700: '#28365E',
+                            950: '#050814',
+                            900: '#090F24',
+                            800: '#131C3A',
+                            700: '#1E2B52',
                         },
                         gold: {
                             100: '#F9F3DF',
@@ -39,6 +39,7 @@
                     fontFamily: {
                         serif: ['"Playfair Display"', 'serif'],
                         sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
                     }
                 }
             }
@@ -46,80 +47,78 @@
     </script>
 
     <style>
-        /* Custom Gradient & Glassmorphism Utilities */
+        /* Custom Gradient & Trading-Desk Glassmorphism Utilities */
         body {
-            background-color: #0B132B;
+            background-color: #050814;
             color: #F8FAFC;
             overflow-x: hidden;
         }
 
         .gold-text-gradient {
-            background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #B59224 100%);
+            background: linear-gradient(135deg, #F9F3DF 0%, #E6C86E 42%, #D4AF37 75%, #B59224 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .gold-btn-gradient {
-            background: linear-gradient(135deg, #E6C86E 0%, #D4AF37 50%, #B59224 100%);
-            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #E6C86E 0%, #D4AF37 55%, #B59224 100%);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .gold-btn-gradient:hover {
             background: linear-gradient(135deg, #F3E5AB 0%, #E6C86E 50%, #D4AF37 100%);
             transform: translateY(-2px);
-            box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.4);
+            box-shadow: 0 12px 28px -6px rgba(212, 175, 55, 0.45);
         }
 
         .glass-card {
-            background: rgba(28, 37, 65, 0.65);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(212, 175, 55, 0.2);
+            background: linear-gradient(180deg, rgba(19, 28, 58, 0.78) 0%, rgba(9, 15, 36, 0.88) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.18);
+        }
+
+        .surface-card {
+            background: linear-gradient(180deg, rgba(19, 28, 58, 0.94) 0%, rgba(9, 15, 36, 0.98) 100%);
+            border: 1px solid rgba(212, 175, 55, 0.16);
         }
 
         .glass-card-hover {
-            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .glass-card-hover:hover {
-            border-color: rgba(212, 175, 55, 0.55);
-            transform: translateY(-4px);
-            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.5);
+            border-color: rgba(212, 175, 55, 0.48);
+            transform: translateY(-3px);
+            box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.65);
         }
 
-        /* Subtle Financial Grid & Candlestick Pattern */
+        a:focus-visible, button:focus-visible, [role="button"]:focus-visible {
+            outline: 2px solid #E6C86E;
+            outline-offset: 2px;
+        }
+
+        /* Precision Financial Chart Grid */
         .bg-financial-grid {
-            background-image: 
-                linear-gradient(to right, rgba(212, 175, 55, 0.04) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(212, 175, 55, 0.04) 1px, transparent 1px);
-            background-size: 48px 48px;
+            background-image:
+                linear-gradient(to right, rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(212, 175, 55, 0.045) 1px, transparent 1px),
+                linear-gradient(to right, rgba(16, 185, 129, 0.02) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(16, 185, 129, 0.02) 1px, transparent 1px);
+            background-size: 64px 64px, 64px 64px, 16px 16px, 16px 16px;
         }
 
         /* Scroll Reveal Animation */
         .reveal {
             opacity: 0;
-            transform: translateY(24px);
-            transition: all 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(20px);
+            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .reveal.active {
             opacity: 1;
             transform: translateY(0);
         }
-
-        /* Ticket Perforation Effect */
-        .ticket-cutout-left, .ticket-cutout-right {
-            position: absolute;
-            width: 24px;
-            height: 24px;
-            background-color: #0B132B;
-            border-radius: 50%;
-            top: 50%;
-            transform: translateY(-50%);
-            border: 1px solid rgba(212, 175, 55, 0.3);
-        }
-        .ticket-cutout-left { left: -13px; }
-        .ticket-cutout-right { right: -13px; }
 
         .invitation-guest-text {
             white-space: pre-line;
@@ -133,10 +132,10 @@
     <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3 pointer-events-none"></div>
 
     <!-- Navigation Bar -->
-    <header id="navbar" class="sticky top-0 z-40 transition-all duration-300 border-b border-gold-400/15 bg-navy-950/80 backdrop-blur-md">
+    <header id="navbar" class="sticky top-0 z-40 transition-all duration-300 border-b border-gold-400/15 bg-navy-950/85 backdrop-blur-xl">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16 sm:h-20">
-                <!-- Brand Logo TPFx (Menggunakan image_6636dd.png dengan latar terang elegan agar logo emas & hitam tampil kontras) -->
+                <!-- Brand Logo TPFx -->
                 <a href="#" class="flex items-center gap-3 group">
                     <div class="bg-white/95 px-3 py-1.5 rounded-xl border border-gold-400/50 shadow-lg group-hover:scale-105 transition-transform flex items-center justify-center">
                         <img src="image_6636dd.png"
@@ -165,39 +164,65 @@
     </header>
 
     <!-- HERO SECTION -->
-    <section class="relative min-h-screen flex items-center pt-12 pb-20 bg-financial-grid overflow-hidden">
+    <section class="relative min-h-screen flex items-center pt-10 pb-20 bg-financial-grid overflow-hidden">
         <!-- Ambient Radial Glows -->
-        <div class="absolute top-1/4 -left-32 w-96 h-96 bg-gold-400/10 rounded-full blur-[120px] pointer-events-none"></div>
-        <div class="absolute bottom-10 -right-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-1/4 -left-32 w-96 h-96 bg-gold-400/10 rounded-full blur-[130px] pointer-events-none"></div>
+        <div class="absolute bottom-10 -right-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-[130px] pointer-events-none"></div>
 
-        <!-- Decorative Minimalist Candlestick SVG Background -->
-        <svg class="absolute inset-0 w-full h-full opacity-[0.07] pointer-events-none" viewBox="0 0 1440 800" fill="none" preserveAspectRatio="xMidYMid slice">
-            <path d="M0 620 L180 570 L340 600 L520 460 L720 490 L920 320 L1140 360 L1440 160" stroke="#D4AF37" stroke-width="3" stroke-dasharray="8 8"/>
-            <path d="M0 680 L220 630 L420 650 L620 510 L840 530 L1080 390 L1440 220" stroke="#10B981" stroke-width="2"/>
-            <!-- Stylized Candlesticks -->
-            <g fill="#D4AF37">
-                <rect x="210" y="540" width="12" height="60" rx="2"/><line x1="216" y1="510" x2="216" y2="625" stroke="#D4AF37" stroke-width="2"/>
-                <rect x="514" y="420" width="12" height="80" rx="2"/><line x1="520" y1="390" x2="520" y2="525" stroke="#D4AF37" stroke-width="2"/>
-                <rect x="914" y="280" width="12" height="90" rx="2"/><line x1="920" y1="245" x2="920" y2="395" stroke="#D4AF37" stroke-width="2"/>
-                <rect x="1230" y="200" width="12" height="75" rx="2"/><line x1="1236" y1="170" x2="1236" y2="300" stroke="#D4AF37" stroke-width="2"/>
+        <!-- Precision Trading Chart & Candlestick SVG Backdrop -->
+        <svg class="absolute inset-0 w-full h-full opacity-[0.11] pointer-events-none" viewBox="0 0 1440 800" fill="none" preserveAspectRatio="xMidYMid slice">
+            <!-- Horizontal Resistance / Support Lines -->
+            <line x1="0" y1="220" x2="1440" y2="220" stroke="#D4AF37" stroke-width="1" stroke-dasharray="4 8" opacity="0.45"/>
+            <line x1="0" y1="490" x2="1440" y2="490" stroke="#10B981" stroke-width="1" stroke-dasharray="4 8" opacity="0.35"/>
+
+            <!-- Moving Average & Trend Curves -->
+            <path d="M0 630 C180 580, 310 610, 480 480 C650 350, 790 420, 960 290 C1120 170, 1280 220, 1440 120" stroke="#D4AF37" stroke-width="2.5" stroke-dasharray="7 7"/>
+            <path d="M0 675 C210 620, 390 650, 560 520 C730 390, 880 450, 1080 330 C1230 240, 1340 250, 1440 185" stroke="#10B981" stroke-width="2"/>
+
+            <!-- Bullish (Emerald) & Gold Candlesticks -->
+            <g>
+                <!-- Candle 1 (Bullish) -->
+                <line x1="160" y1="535" x2="160" y2="635" stroke="#10B981" stroke-width="2"/>
+                <rect x="153" y="555" width="14" height="55" rx="2" fill="#10B981"/>
+                <!-- Candle 2 (Retrace) -->
+                <line x1="230" y1="545" x2="230" y2="620" stroke="#F43F5E" stroke-width="2" opacity="0.7"/>
+                <rect x="223" y="562" width="14" height="32" rx="2" fill="#F43F5E" opacity="0.7"/>
+                <!-- Candle 3 (Bullish) -->
+                <line x1="300" y1="495" x2="300" y2="590" stroke="#10B981" stroke-width="2"/>
+                <rect x="293" y="515" width="14" height="52" rx="2" fill="#10B981"/>
+                <!-- Candle 4 (Breakout Gold) -->
+                <line x1="520" y1="390" x2="520" y2="520" stroke="#D4AF37" stroke-width="2"/>
+                <rect x="513" y="420" width="14" height="72" rx="2" fill="#D4AF37"/>
+                <!-- Candle 5 (Bullish) -->
+                <line x1="920" y1="245" x2="920" y2="385" stroke="#10B981" stroke-width="2"/>
+                <rect x="913" y="275" width="14" height="82" rx="2" fill="#10B981"/>
+                <!-- Candle 6 (Gold) -->
+                <line x1="1150" y1="210" x2="1150" y2="335" stroke="#D4AF37" stroke-width="2"/>
+                <rect x="1143" y="235" width="14" height="70" rx="2" fill="#D4AF37"/>
+                <!-- Candle 7 (Bullish High) -->
+                <line x1="1280" y1="145" x2="1280" y2="275" stroke="#10B981" stroke-width="2"/>
+                <rect x="1273" y="168" width="14" height="76" rx="2" fill="#10B981"/>
             </g>
         </svg>
 
         <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
             <div class="text-center max-w-4xl mx-auto">
-                <!-- PERSONALIZED VIP INVITATION ENVELOPE CARD -->
-                <div class="max-w-2xl mx-auto mb-10 rounded-3xl p-[1.5px] bg-gradient-to-r from-gold-500/60 via-gold-200 to-gold-500/60 shadow-[0_20px_50px_-15px_rgba(212,175,55,0.28)]">
-                    <div class="bg-navy-950/95 backdrop-blur-xl rounded-[22px] px-6 py-6 sm:px-9 sm:py-7 relative overflow-hidden">
-                        <!-- Subtle Corner Ornament -->
-                        <div class="absolute top-0 right-0 w-28 h-28 bg-gold-400/10 rounded-bl-full pointer-events-none"></div>
-                        
-                        <div class="flex flex-wrap items-center justify-center gap-2 mb-3">
-                            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 text-[11px] font-bold uppercase tracking-[0.2em]">
+                <!-- PERSONALIZED VIP INVITATION CARD (Trading Terminal Precision Frame) -->
+                <div class="max-w-2xl mx-auto mb-10 rounded-3xl p-[1px] bg-gradient-to-r from-gold-500/50 via-gold-200/80 to-emerald-400/40 shadow-[0_24px_60px_-15px_rgba(212,175,55,0.24)]">
+                    <div class="bg-navy-950/95 backdrop-blur-xl rounded-[23px] px-6 py-6 sm:px-10 sm:py-8 relative overflow-hidden">
+                        <!-- Terminal Corner Brackets -->
+                        <span class="absolute top-3.5 left-3.5 w-3 h-3 border-t border-l border-gold-400/50 rounded-tl-sm pointer-events-none"></span>
+                        <span class="absolute top-3.5 right-3.5 w-3 h-3 border-t border-r border-gold-400/50 rounded-tr-sm pointer-events-none"></span>
+                        <span class="absolute bottom-3.5 left-3.5 w-3 h-3 border-b border-l border-gold-400/50 rounded-bl-sm pointer-events-none"></span>
+                        <span class="absolute bottom-3.5 right-3.5 w-3 h-3 border-b border-r border-gold-400/50 rounded-br-sm pointer-events-none"></span>
+
+                        <div class="flex flex-wrap items-center justify-center gap-2 mb-3.5">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-400/10 border border-gold-400/35 text-gold-300 text-[11px] font-bold uppercase tracking-[0.2em]">
                                 <i class="fa-solid fa-crown text-gold-400"></i> Undangan Khusus VIP
                             </span>
                         </div>
 
-                        <p class="text-xs uppercase tracking-[0.25em] text-slate-400 mb-1.5">Kepada Yth.</p>
+                        <p class="text-[11px] font-mono uppercase tracking-[0.25em] text-slate-400 mb-1.5">Kepada Yth.</p>
                         <h2 id="guest-display-name" class="font-serif text-2xl sm:text-4xl font-bold gold-text-gradient tracking-wide mb-3 min-h-[2.25rem] sm:min-h-[2.5rem] invitation-guest-text"></h2>
                         <p class="text-slate-300 text-xs sm:text-sm leading-relaxed max-w-xl mx-auto">
                             Dengan penuh hormat, kami mengundang <strong id="guest-inline-name" class="text-gold-200 font-semibold invitation-guest-text"></strong> untuk menghadiri forum eksklusif investor &amp; diskusi prospek pasar keuangan bersama <strong class="text-gold-300 font-semibold">TPFx Surabaya</strong> dalam rangkaian acara:
@@ -206,10 +231,7 @@
                 </div>
 
                 <!-- Event Main Title -->
-                <p class="text-gold-400 font-bold tracking-[0.25em] text-xs sm:text-sm mb-3">
-                    EXCLUSIVE INVESTOR FORUM • TPFx Surabaya
-                </p>
-                <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 text-white">
+                <h1 class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-5 text-white tracking-tight">
                     The Next Market Opportunity:<br>
                     <span class="gold-text-gradient">ARE YOU READY?</span>
                 </h1>
@@ -218,35 +240,37 @@
                     Kupas tuntas peluang investasi global bersama para praktisi <strong class="text-gold-300 font-semibold">TPFx Surabaya</strong> dalam sesi tatap muka eksklusif dan diskusi interaktif di Surabaya.
                 </p>
 
-                <!-- Key Event Info Pills (2 Kolom: Tanggal & Waktu serta Lokasi Luring) -->
+                <!-- Key Event Info Pills -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl mx-auto mb-10 text-left">
-                    <div class="glass-card p-4 sm:p-5 rounded-2xl flex items-center gap-4 border-gold-400/30">
-                        <div class="w-12 h-12 rounded-xl bg-gold-400/15 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
+                    <div class="surface-card p-4 sm:p-5 rounded-2xl flex items-center gap-4 border-gold-400/25">
+                        <div class="w-12 h-12 rounded-xl bg-gold-400/12 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
                             <i class="fa-regular fa-calendar-check text-xl"></i>
                         </div>
                         <div>
-                            <p class="text-[11px] uppercase tracking-wider text-slate-400">Tanggal &amp; Waktu</p>
                             <p class="text-base font-bold text-white">Jumat, 18 Desember 2026</p>
-                            <p class="text-xs sm:text-sm text-gold-300 font-medium">18.00 WIB – Selesai</p>
+                            <p class="text-xs sm:text-sm text-gold-300 font-mono font-medium">18.00 WIB – Selesai</p>
                         </div>
                     </div>
 
-                    <div class="glass-card p-4 sm:p-5 rounded-2xl flex items-center gap-4 border-gold-400/30">
-                        <div class="w-12 h-12 rounded-xl bg-gold-400/15 border border-gold-400/30 flex items-center justify-center text-gold-400 shrink-0">
+                    <a href="https://maps.app.goo.gl/1qYXTpxJgqbGBMcQ7" target="_blank" rel="noopener noreferrer" class="surface-card glass-card-hover p-4 sm:p-5 rounded-2xl flex items-center gap-4 border-gold-400/25 group">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
                             <i class="fa-solid fa-location-dot text-xl"></i>
                         </div>
-                        <div>
-                            <p class="text-[11px] uppercase tracking-wider text-slate-400">Tempat Pelaksanaan (Luring)</p>
-                            <p class="text-base font-bold text-white">P.S.I Coffee &amp; Spiku</p>
-                            <p class="text-xs sm:text-sm text-gold-300 font-medium">Surabaya</p>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-base font-bold text-white group-hover:text-emerald-300 transition-colors">P.S.I Coffee &amp; Spiku Musi</p>
+                            <p class="text-xs sm:text-sm text-emerald-300 font-medium flex items-center gap-1.5">
+                                <span>Surabaya</span>
+                                <span class="text-slate-500">•</span>
+                                <span class="underline decoration-emerald-400/50 underline-offset-2">Google Maps</span>
+                            </p>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
-                <!-- Secondary Navigation Buttons (Top Konfirmasi Kehadiran button removed) -->
-                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-14">
-                    <a href="#narasumber-materi" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gold-400/15 hover:bg-gold-400/25 border border-gold-400/40 text-gold-200 font-bold text-sm sm:text-base transition-all flex items-center justify-center gap-2.5">
-                        <i class="fa-solid fa-microphone-lines text-gold-400"></i>
+                <!-- Secondary Navigation Buttons -->
+                <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mb-12">
+                    <a href="#narasumber-materi" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl gold-btn-gradient text-navy-950 font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 shadow-lg">
+                        <i class="fa-solid fa-chart-line"></i>
                         <span>Lihat Narasumber &amp; Materi</span>
                     </a>
                     <a href="#rundown" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-navy-800/80 hover:bg-navy-700/80 border border-gold-400/25 text-slate-200 font-semibold text-sm sm:text-base transition-all flex items-center justify-center gap-2.5">
@@ -257,23 +281,26 @@
 
                 <!-- Interactive Countdown Timer -->
                 <div class="max-w-xl mx-auto">
-                    <p class="text-xs uppercase tracking-[0.2em] text-slate-400 mb-3">Hitung Mundur Menuju Acara (11 Des 2026 • 18.00 WIB)</p>
                     <div id="countdown-box" class="grid grid-cols-4 gap-2.5 sm:gap-4">
-                        <div class="glass-card rounded-2xl py-3.5 px-2 text-center border-gold-400/30">
-                            <span id="cd-days" class="font-serif text-2xl sm:text-4xl font-bold text-gold-300 block">00</span>
-                            <span class="text-[11px] uppercase tracking-wider text-slate-400">Hari</span>
+                        <div class="surface-card rounded-2xl py-3.5 px-2 text-center border-gold-400/25 relative overflow-hidden">
+                            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-gold-400/60 to-transparent"></div>
+                            <span id="cd-days" class="font-mono tabular-nums text-2xl sm:text-4xl font-bold text-gold-300 block">00</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Hari</span>
                         </div>
-                        <div class="glass-card rounded-2xl py-3.5 px-2 text-center border-gold-400/30">
-                            <span id="cd-hours" class="font-serif text-2xl sm:text-4xl font-bold text-gold-300 block">00</span>
-                            <span class="text-[11px] uppercase tracking-wider text-slate-400">Jam</span>
+                        <div class="surface-card rounded-2xl py-3.5 px-2 text-center border-gold-400/25 relative overflow-hidden">
+                            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-gold-400/60 to-transparent"></div>
+                            <span id="cd-hours" class="font-mono tabular-nums text-2xl sm:text-4xl font-bold text-gold-300 block">00</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Jam</span>
                         </div>
-                        <div class="glass-card rounded-2xl py-3.5 px-2 text-center border-gold-400/30">
-                            <span id="cd-minutes" class="font-serif text-2xl sm:text-4xl font-bold text-gold-300 block">00</span>
-                            <span class="text-[11px] uppercase tracking-wider text-slate-400">Menit</span>
+                        <div class="surface-card rounded-2xl py-3.5 px-2 text-center border-gold-400/25 relative overflow-hidden">
+                            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-gold-400/60 to-transparent"></div>
+                            <span id="cd-minutes" class="font-mono tabular-nums text-2xl sm:text-4xl font-bold text-gold-300 block">00</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Menit</span>
                         </div>
-                        <div class="glass-card rounded-2xl py-3.5 px-2 text-center border-gold-400/30">
-                            <span id="cd-seconds" class="font-serif text-2xl sm:text-4xl font-bold text-gold-400 block">00</span>
-                            <span class="text-[11px] uppercase tracking-wider text-slate-400">Detik</span>
+                        <div class="surface-card rounded-2xl py-3.5 px-2 text-center border-emerald-500/30 relative overflow-hidden">
+                            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-400/70 to-transparent"></div>
+                            <span id="cd-seconds" class="font-mono tabular-nums text-2xl sm:text-4xl font-bold text-emerald-400 block">00</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Detik</span>
                         </div>
                     </div>
                 </div>
@@ -285,13 +312,12 @@
     <section id="narasumber-materi" class="py-16 sm:py-20 bg-navy-950/60 border-y border-gold-400/10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-12 reveal">
-                <span class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em]">Sesi Eksklusif &amp; Praktisi</span>
-                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-2">Narasumber &amp; Materi</h2>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white">Narasumber &amp; Materi</h2>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
                 <!-- Card 1: Jemmy Fonda — Materi 1 -->
-                <div onclick="openSpeakerModal(0)" class="glass-card glass-card-hover rounded-3xl p-6 cursor-pointer group flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+                <div role="button" tabindex="0" onclick="openSpeakerModal(0)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSpeakerModal(0);}" class="surface-card glass-card-hover rounded-3xl p-6 cursor-pointer group flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
                     <div class="relative shrink-0">
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-gold-500 via-gold-200 to-gold-400 shadow-xl group-hover:scale-105 transition-transform overflow-hidden">
                             <img src="image_668cbe.jpg"
@@ -320,7 +346,7 @@
                 </div>
 
                 <!-- Card 2: Bambang — Materi 2 -->
-                <div onclick="openSpeakerModal(1)" class="glass-card glass-card-hover rounded-3xl p-6 cursor-pointer group flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+                <div role="button" tabindex="0" onclick="openSpeakerModal(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSpeakerModal(1);}" class="surface-card glass-card-hover rounded-3xl p-6 cursor-pointer group flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
                     <div class="relative shrink-0">
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-gold-500 via-gold-200 to-gold-400 shadow-xl group-hover:scale-105 transition-transform">
                             <!-- Ganti src di bawah ini dengan URL/path foto Bapak Bambang kapan saja -->
@@ -356,7 +382,7 @@
                 </div>
 
                 <!-- Card 3: Imam Syarifudin — Materi 3 -->
-                <div onclick="openSpeakerModal(2)" class="glass-card glass-card-hover rounded-3xl p-6 cursor-pointer group flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+                <div role="button" tabindex="0" onclick="openSpeakerModal(2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSpeakerModal(2);}" class="surface-card glass-card-hover rounded-3xl p-6 cursor-pointer group flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
                     <div class="relative shrink-0">
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-gold-500 via-gold-200 to-gold-400 shadow-xl group-hover:scale-105 transition-transform">
                             <!-- Ganti src di bawah ini dengan URL/path foto Bapak Imam Syarifudin kapan saja -->
@@ -392,7 +418,7 @@
                 </div>
 
                 <!-- Card 4: Dara — Materi 4 -->
-                <div onclick="openSpeakerModal(3)" class="glass-card glass-card-hover rounded-3xl p-6 cursor-pointer group flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
+                <div role="button" tabindex="0" onclick="openSpeakerModal(3)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSpeakerModal(3);}" class="surface-card glass-card-hover rounded-3xl p-6 cursor-pointer group flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
                     <div class="relative shrink-0">
                         <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-gold-500 via-gold-200 to-gold-400 shadow-xl group-hover:scale-105 transition-transform">
                             <!-- Ganti src di bawah ini dengan URL/path foto Ibu/Sdri. Dara kapan saja -->
@@ -431,38 +457,39 @@
         </div>
     </section>
 
-    <!-- INTERACTIVE RUNDOWN SECTION (Clean, No Filter Buttons, No Subtitle) -->
-    <section id="rundown" class="py-16 sm:py-20 relative">
+    <!-- INTERACTIVE RUNDOWN SECTION -->
+    <section id="rundown" class="py-16 sm:py-20 relative bg-financial-grid">
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 reveal">
-            <div class="text-center mb-10">
-                <span class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em]">Susunan Acara</span>
-                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-2">Rundown Seminar TPFx Surabaya</h2>
+            <div class="text-center mb-12">
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white">Rundown Seminar TPFx Surabaya</h2>
             </div>
 
-            <!-- Timeline Items (Urut Registrasi -> Materi 1-4 -> Forum Group Discussion) -->
-            <div id="rundown-list" class="space-y-3.5">
+            <!-- Timeline Items with Vertical Rail -->
+            <div id="rundown-list" class="relative pl-6 sm:pl-8 space-y-4 before:content-[''] before:absolute before:left-[7px] sm:before:left-[11px] before:top-4 before:bottom-4 before:w-[2px] before:bg-gradient-to-b before:from-gold-400/70 before:via-gold-400/30 before:to-emerald-400/70">
                 <!-- 1. Registrasi & Welcome Coffee -->
-                <div class="rundown-item glass-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 border-l-4 border-l-gold-400">
-                    <div class="sm:w-40 shrink-0">
-                        <span class="inline-block px-3 py-1 rounded-lg bg-gold-400/15 text-gold-300 text-xs font-bold">18.00 – 18.30 WIB</span>
+                <div class="rundown-item surface-card glass-card-hover p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 relative">
+                    <span class="absolute -left-[23px] sm:-left-[27px] top-6 w-3.5 h-3.5 rounded-full bg-navy-950 border-2 border-gold-400"></span>
+                    <div class="sm:w-44 shrink-0">
+                        <span class="inline-block px-3 py-1.5 rounded-lg bg-gold-400/12 border border-gold-400/25 text-gold-300 font-mono text-xs font-semibold">18.00 – 18.30 WIB</span>
                     </div>
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-gold-400/15 text-gold-300 font-semibold">Pembukaan</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-gold-400/15 text-gold-300 font-semibold">Pembukaan</span>
                         </div>
                         <h4 class="font-bold text-white text-base sm:text-lg">Registrasi &amp; Welcome Coffee</h4>
-                        <p class="text-slate-400 text-sm mt-1">Penyambutan tamu undangan dan ramah tamah di P.S.I Coffee &amp; Spiku Surabaya.</p>
+                        <p class="text-slate-400 text-sm mt-1">Penyambutan tamu undangan dan ramah tamah di <a href="https://maps.app.goo.gl/1qYXTpxJgqbGBMcQ7" target="_blank" rel="noopener noreferrer" class="text-emerald-300 hover:text-emerald-200 underline decoration-emerald-400/40 underline-offset-2 transition-colors">P.S.I Coffee &amp; Spiku Musi Surabaya</a>.</p>
                     </div>
                 </div>
 
                 <!-- 2. Materi 1: Company Profile — Jemmy Fonda -->
-                <div class="rundown-item glass-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 border-l-4 border-l-gold-400">
-                    <div class="sm:w-40 shrink-0">
-                        <span class="inline-block px-3 py-1 rounded-lg bg-gold-400/15 text-gold-300 text-xs font-bold">Sesi 1 • Materi 1</span>
+                <div class="rundown-item surface-card glass-card-hover p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 relative">
+                    <span class="absolute -left-[23px] sm:-left-[27px] top-6 w-3.5 h-3.5 rounded-full bg-navy-950 border-2 border-gold-400/80"></span>
+                    <div class="sm:w-44 shrink-0">
+                        <span class="inline-block px-3 py-1.5 rounded-lg bg-navy-800 border border-gold-400/25 text-gold-300 font-mono text-xs font-semibold">Sesi 01 • Materi 1</span>
                     </div>
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Materi 1</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Materi 1</span>
                             <span class="text-xs text-gold-300 font-semibold">• Jemmy Fonda</span>
                         </div>
                         <h4 class="font-bold text-white text-base sm:text-lg">Company Profile</h4>
@@ -471,13 +498,14 @@
                 </div>
 
                 <!-- 3. Materi 2: Peluang Cuan di Tengah Dinamika Ekonomi Bersama TPFx Surabaya — Bambang -->
-                <div class="rundown-item glass-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 border-l-4 border-l-gold-400">
-                    <div class="sm:w-40 shrink-0">
-                        <span class="inline-block px-3 py-1 rounded-lg bg-gold-400/15 text-gold-300 text-xs font-bold">Sesi 2 • Materi 2</span>
+                <div class="rundown-item surface-card glass-card-hover p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 relative">
+                    <span class="absolute -left-[23px] sm:-left-[27px] top-6 w-3.5 h-3.5 rounded-full bg-navy-950 border-2 border-gold-400/80"></span>
+                    <div class="sm:w-44 shrink-0">
+                        <span class="inline-block px-3 py-1.5 rounded-lg bg-navy-800 border border-gold-400/25 text-gold-300 font-mono text-xs font-semibold">Sesi 02 • Materi 2</span>
                     </div>
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Materi 2</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Materi 2</span>
                             <span class="text-xs text-gold-300 font-semibold">• Bambang</span>
                         </div>
                         <h4 class="font-bold text-white text-base sm:text-lg">Peluang Cuan di Tengah Dinamika Ekonomi Bersama TPFx Surabaya</h4>
@@ -486,13 +514,14 @@
                 </div>
 
                 <!-- 4. Materi 3: FOREX — Imam Syarifudin -->
-                <div class="rundown-item glass-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 border-l-4 border-l-gold-400">
-                    <div class="sm:w-40 shrink-0">
-                        <span class="inline-block px-3 py-1 rounded-lg bg-gold-400/15 text-gold-300 text-xs font-bold">Sesi 3 • Materi 3</span>
+                <div class="rundown-item surface-card glass-card-hover p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 relative">
+                    <span class="absolute -left-[23px] sm:-left-[27px] top-6 w-3.5 h-3.5 rounded-full bg-navy-950 border-2 border-gold-400/80"></span>
+                    <div class="sm:w-44 shrink-0">
+                        <span class="inline-block px-3 py-1.5 rounded-lg bg-navy-800 border border-gold-400/25 text-gold-300 font-mono text-xs font-semibold">Sesi 03 • Materi 3</span>
                     </div>
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Materi 3</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Materi 3</span>
                             <span class="text-xs text-gold-300 font-semibold">• Imam Syarifudin</span>
                         </div>
                         <h4 class="font-bold text-white text-base sm:text-lg">FOREX</h4>
@@ -501,13 +530,14 @@
                 </div>
 
                 <!-- 5. Materi 4: Momentum Saham Amerika di Tahun 2027 — Dara -->
-                <div class="rundown-item glass-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 border-l-4 border-l-gold-400">
-                    <div class="sm:w-40 shrink-0">
-                        <span class="inline-block px-3 py-1 rounded-lg bg-gold-400/15 text-gold-300 text-xs font-bold">Sesi 4 • Materi 4</span>
+                <div class="rundown-item surface-card glass-card-hover p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 relative">
+                    <span class="absolute -left-[23px] sm:-left-[27px] top-6 w-3.5 h-3.5 rounded-full bg-navy-950 border-2 border-gold-400/80"></span>
+                    <div class="sm:w-44 shrink-0">
+                        <span class="inline-block px-3 py-1.5 rounded-lg bg-navy-800 border border-gold-400/25 text-gold-300 font-mono text-xs font-semibold">Sesi 04 • Materi 4</span>
                     </div>
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Materi 4</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Materi 4</span>
                             <span class="text-xs text-gold-300 font-semibold">• Dara</span>
                         </div>
                         <h4 class="font-bold text-white text-base sm:text-lg">Momentum Saham Amerika di Tahun 2027</h4>
@@ -516,13 +546,14 @@
                 </div>
 
                 <!-- 6. Forum Group Discussion (FGD) & Networking — Selesai -->
-                <div class="rundown-item glass-card p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 border-l-4 border-l-emerald-400">
-                    <div class="sm:w-40 shrink-0">
-                        <span class="inline-block px-3 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold">Penutup – Selesai</span>
+                <div class="rundown-item surface-card glass-card-hover p-5 rounded-2xl flex flex-col sm:flex-row sm:items-center gap-4 relative border-emerald-500/25">
+                    <span class="absolute -left-[23px] sm:-left-[27px] top-6 w-3.5 h-3.5 rounded-full bg-navy-950 border-2 border-emerald-400"></span>
+                    <div class="sm:w-44 shrink-0">
+                        <span class="inline-block px-3 py-1.5 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-emerald-300 font-mono text-xs font-semibold">Penutup – Selesai</span>
                     </div>
                     <div class="flex-1">
                         <div class="flex items-center gap-2 mb-1">
-                            <span class="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Sesi Interaktif</span>
+                            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">Sesi Interaktif</span>
                         </div>
                         <h4 class="font-bold text-white text-base sm:text-lg">Forum Group Discussion (FGD) &amp; Networking</h4>
                         <p class="text-slate-400 text-sm mt-1">Diskusi kelompok terarah bersama para pembicara, tanya jawab studi kasus portofolio, serta sesi networking santai hingga selesai.</p>
@@ -532,16 +563,15 @@
         </div>
     </section>
 
-    <!-- DIRECT WHATSAPP CONFIRMATION & DIGITAL VIP PASS SECTION -->
+    <!-- DIRECT WHATSAPP CONFIRMATION SECTION -->
     <section id="rsvp" class="py-20 bg-navy-950/60 border-t border-gold-400/10 relative">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="text-center max-w-2xl mx-auto mb-10 reveal">
-                <span class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em]">Konfirmasi Kehadiran</span>
-                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-2">Konfirmasi Kehadiran via WhatsApp</h2>
+                <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white">Konfirmasi Kehadiran via WhatsApp</h2>
             </div>
 
             <!-- Direct WhatsApp Confirmation Card -->
-            <div id="rsvp-form-wrapper" class="glass-card rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto shadow-2xl border-gold-400/30 reveal">
+            <div id="rsvp-form-wrapper" class="surface-card rounded-3xl p-6 sm:p-10 max-w-2xl mx-auto shadow-2xl border-gold-400/30 reveal">
                 <!-- Personalized Invitee Summary -->
                 <div class="bg-navy-950/80 border border-gold-400/25 rounded-2xl p-5 mb-6">
                     <div class="pb-4 border-b border-gold-400/15">
@@ -556,25 +586,25 @@
                         </div>
                         <div class="flex items-center gap-2.5 text-slate-300">
                             <i class="fa-solid fa-location-dot text-gold-400"></i>
-                            <span>P.S.I Coffee &amp; Spiku Surabaya</span>
+                            <a href="https://maps.app.goo.gl/1qYXTpxJgqbGBMcQ7" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 underline decoration-gold-400/40 underline-offset-2 transition-colors">P.S.I Coffee &amp; Spiku Musi Surabaya</a>
                         </div>
                     </div>
                 </div>
 
                 <!-- Live Preview of Automated WhatsApp Message -->
                 <div class="mb-6">
-                    <div class="mb-2">
+                    <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-bold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
                             <i class="fa-brands fa-whatsapp text-sm"></i> Pratinjau Pesan Otomatis ke Admin
                         </span>
+                        <button type="button" onclick="copyWaMessageText()" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 hover:text-gold-200 transition-colors">
+                            <i class="fa-regular fa-copy"></i> Salin Teks
+                        </button>
                     </div>
-                    <div class="relative bg-navy-900/95 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 text-sm text-slate-100 leading-relaxed shadow-inner">
+                    <div class="bg-navy-950/90 border border-emerald-500/30 rounded-2xl p-4 sm:p-5 text-sm text-slate-100 leading-relaxed shadow-inner">
                         <p id="wa-message-preview" class="italic text-emerald-100/95 invitation-guest-text">
                             "Halo admin, saya menyatakan berkenan untuk mengikuti acara seminar The Next Market Opportunity: ARE YOU READY? bersama TPFx Surabaya"
                         </p>
-                        <button type="button" onclick="copyWaMessageText()" class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-gold-300 hover:text-gold-200 transition-colors">
-                            <i class="fa-regular fa-copy"></i> Salin Teks Pesan
-                        </button>
                     </div>
                 </div>
 
@@ -584,82 +614,6 @@
                         <i class="fa-brands fa-whatsapp text-2xl"></i>
                         <span>Konfirmasi Kehadiran via WhatsApp</span>
                     </button>
-                </div>
-            </div>
-
-            <!-- GENERATED INTERACTIVE DIGITAL E-PASS (Shown after clicking WhatsApp confirmation) -->
-            <div id="epass-wrapper" class="hidden max-w-xl mx-auto">
-                <div class="bg-gradient-to-br from-navy-800 via-navy-900 to-navy-950 border-2 border-gold-400/60 rounded-3xl overflow-hidden shadow-[0_25px_60px_-15px_rgba(212,175,55,0.3)] relative">
-                    <!-- Top Gold Header -->
-                    <div class="bg-gradient-to-r from-gold-500 via-gold-300 to-gold-500 px-6 py-4 flex items-center justify-between text-navy-950">
-                        <div class="flex items-center gap-2">
-                            <i class="fa-solid fa-crown"></i>
-                            <span class="font-bold text-xs tracking-[0.15em]">OFFICIAL TPFx Surabaya PASS</span>
-                        </div>
-                        <span id="ticket-id" class="font-mono font-bold text-xs bg-navy-950 text-gold-300 px-3 py-1 rounded-full"></span>
-                    </div>
-
-                    <!-- Ticket Body -->
-                    <div class="p-6 sm:p-8 relative">
-                        <div class="mb-6">
-                            <p class="text-gold-400 text-xs font-bold tracking-widest mb-1">EXCLUSIVE INVESTOR FORUM • TPFx Surabaya</p>
-                            <h3 class="font-serif text-xl sm:text-2xl font-bold text-white leading-snug">
-                                The Next Market Opportunity: ARE YOU READY?
-                            </h3>
-                        </div>
-
-                        <!-- Participant Details -->
-                        <div class="grid grid-cols-2 gap-4 py-4 border-y border-dashed border-gold-400/30 mb-6 text-sm">
-                            <div>
-                                <p class="text-[11px] uppercase tracking-wider text-slate-400">Tamu Undangan</p>
-                                <p id="pass-name" class="font-bold text-white text-base mt-0.5 invitation-guest-text">-</p>
-                            </div>
-                            <div>
-                                <p class="text-[11px] uppercase tracking-wider text-slate-400">Lokasi Acara</p>
-                                <p id="pass-type" class="font-bold text-gold-300 mt-0.5">P.S.I Coffee &amp; Spiku</p>
-                            </div>
-                            <div>
-                                <p class="text-[11px] uppercase tracking-wider text-slate-400">Waktu Pelaksanaan</p>
-                                <p class="font-semibold text-slate-200 mt-0.5">11 Des 2026 • 18.00 WIB</p>
-                            </div>
-                            <div>
-                                <p class="text-[11px] uppercase tracking-wider text-slate-400">Status</p>
-                                <p id="pass-admin" class="font-semibold text-emerald-300 mt-0.5 truncate">VIP Confirmed</p>
-                            </div>
-                        </div>
-
-                        <!-- Perforation Divider -->
-                        <div class="relative my-6 border-b border-dashed border-gold-400/40">
-                            <div class="ticket-cutout-left"></div>
-                            <div class="ticket-cutout-right"></div>
-                        </div>
-
-                        <!-- Simulated QR Code & Verification -->
-                        <div class="flex flex-col sm:flex-row items-center gap-6 pt-2">
-                            <div class="bg-white p-3 rounded-2xl shadow-inner shrink-0">
-                                <canvas id="qr-canvas" width="110" height="110" class="block"></canvas>
-                            </div>
-                            <div class="text-center sm:text-left">
-                                <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-full mb-2">
-                                    <i class="fa-brands fa-whatsapp"></i> Konfirmasi WA Terkirim
-                                </span>
-                                <p class="text-xs text-slate-300 leading-relaxed mb-3">
-                                    Tunjukkan QR Code ini di meja registrasi P.S.I Coffee &amp; Spiku Surabaya saat hari pelaksanaan.
-                                </p>
-                                <div class="flex flex-wrap justify-center sm:justify-start gap-2">
-                                    <button onclick="openWhatsAppDirect()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors flex items-center gap-1.5">
-                                        <i class="fa-brands fa-whatsapp"></i> Buka WA Lagi
-                                    </button>
-                                    <button onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-gold-400 text-navy-950 hover:bg-gold-300 text-xs font-bold transition-colors">
-                                        <i class="fa-solid fa-print mr-1"></i> Cetak / PDF
-                                    </button>
-                                    <button onclick="resetRegistration()" class="px-3.5 py-2 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-300 text-xs font-semibold transition-colors">
-                                        Kembali
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>
@@ -681,15 +635,53 @@
                         <span class="font-serif font-bold text-sm sm:text-base text-white">The Next Market Opportunity: ARE YOU READY? • TPFx Surabaya</span>
                     </div>
                     <p class="text-xs text-slate-400">
-                        Jumat, 18 Desember 2026 • 18.00 WIB – Selesai • P.S.I Coffee &amp; Spiku Surabaya
+                        Jumat, 18 Desember 2026 • 18.00 WIB – Selesai • <a href="https://maps.app.goo.gl/1qYXTpxJgqbGBMcQ7" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 underline decoration-slate-600 underline-offset-2 transition-colors">P.S.I Coffee &amp; Spiku Musi Surabaya</a>
                     </p>
                 </div>
             </div>
             <div class="mt-8 pt-6 border-t border-white/5 text-center text-xs text-slate-500">
-                &copy; 2026 TPFx Surabaya — Beyond Just Trading. Seluruh materi bersifat edukasi dan bukan merupakan ajakan transaksi efek tertentu.
+                &copy; 2026 TPFx Surabaya: Beyond Just Trading. Seluruh materi bersifat edukasi dan bukan merupakan ajakan transaksi efek tertentu.
             </div>
         </div>
     </footer>
+
+    <!-- MODAL: THANK YOU CONFIRMATION -->
+    <div id="thankyou-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
+        <div class="glass-card bg-navy-900 border-emerald-500/40 rounded-3xl max-w-md w-full p-6 sm:p-8 relative shadow-2xl text-center">
+            <button type="button" onclick="closeModal('thankyou-modal')" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-navy-800 text-slate-300 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <i class="fa-solid fa-circle-check text-3xl"></i>
+            </div>
+            <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-[11px] font-bold uppercase tracking-wider mb-3">
+                Konfirmasi Diproses
+            </span>
+            <h3 class="font-serif text-2xl font-bold text-white mb-2">Terima Kasih!</h3>
+            <p class="text-sm text-slate-300 leading-relaxed mb-5">
+                Terima kasih <strong id="thankyou-guest-name" class="text-gold-300 invitation-guest-text"></strong>atas konfirmasi kehadiran Anda pada acara <strong class="text-white">The Next Market Opportunity: ARE YOU READY?</strong> bersama <strong class="text-gold-300">TPFx Surabaya</strong>.
+            </p>
+            <div class="bg-navy-950/80 border border-gold-400/20 rounded-2xl p-4 text-left text-xs text-slate-300 space-y-2 mb-6">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-regular fa-calendar text-gold-400"></i>
+                    <span>Jumat, 18 Desember 2026 • 18.00 WIB – Selesai</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-location-dot text-emerald-400"></i>
+                    <a href="https://maps.app.goo.gl/1qYXTpxJgqbGBMcQ7" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 underline decoration-emerald-400/40 underline-offset-2 transition-colors">P.S.I Coffee &amp; Spiku Musi Surabaya</a>
+                </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="openWhatsAppDirect()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Buka WhatsApp Lagi</span>
+                </button>
+                <button type="button" onclick="closeModal('thankyou-modal')" class="py-3 px-5 rounded-xl bg-navy-800 hover:bg-navy-700 text-slate-200 font-semibold text-xs sm:text-sm transition-colors">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- MODAL: SPEAKER DETAIL -->
     <div id="speaker-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-navy-950/80 backdrop-blur-sm">
@@ -879,13 +871,6 @@
             const modalShareUrlEl = document.getElementById('modal-share-url');
             if (modalShareUrlEl) modalShareUrlEl.textContent = buildInvitationUrl();
 
-            // Update E-Pass Details if visible
-            const ticketIdEl = document.getElementById('ticket-id');
-            if (ticketIdEl) ticketIdEl.textContent = vipCode ? `#${vipCode}` : '';
-
-            const passNameEl = document.getElementById('pass-name');
-            if (passNameEl) passNameEl.textContent = formalName;
-
             // Update WhatsApp Live Preview
             updateWaPreviewUI();
 
@@ -948,95 +933,31 @@
             copyTextToClipboard(buildConfirmationWaMessage(), 'Teks konfirmasi WhatsApp berhasil disalin!');
         };
 
-        function drawSimulatedQrCode(seedText) {
-            const canvas = document.getElementById('qr-canvas');
-            if (!canvas || !canvas.getContext) return;
-            const ctx = canvas.getContext('2d');
-            const size = canvas.width;
-            const modules = 21;
-            const cell = Math.floor(size / modules);
-
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, size, size);
-            ctx.fillStyle = '#0B132B';
-
-            let hash = 0;
-            for (let i = 0; i < seedText.length; i++) {
-                hash = ((hash << 5) - hash) + seedText.charCodeAt(i);
-                hash |= 0;
-            }
-
-            const isFinderZone = (r, c) => {
-                if (r < 7 && c < 7) return true;
-                if (r < 7 && c >= modules - 7) return true;
-                if (r >= modules - 7 && c < 7) return true;
-                return false;
-            };
-
-            const drawFinder = (startR, startC) => {
-                for (let r = 0; r < 7; r++) {
-                    for (let c = 0; c < 7; c++) {
-                        const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
-                        const onCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-                        if (onBorder || onCenter) {
-                            ctx.fillRect((startC + c) * cell, (startR + r) * cell, cell, cell);
-                        }
-                    }
-                }
-            };
-
-            drawFinder(0, 0);
-            drawFinder(0, modules - 7);
-            drawFinder(modules - 7, 0);
-
-            for (let r = 0; r < modules; r++) {
-                for (let c = 0; c < modules; c++) {
-                    if (isFinderZone(r, c)) continue;
-                    const val = Math.abs(Math.sin((r * 31 + c * 17 + hash) * 0.75));
-                    if (val > 0.48) {
-                        ctx.fillRect(c * cell, r * cell, cell, cell);
-                    }
-                }
-            }
-        }
-
         window.openWhatsAppDirect = function() {
             const waUrl = buildConfirmationWaUrl();
             window.open(waUrl, '_blank', 'noopener,noreferrer');
         };
 
         window.confirmViaWhatsApp = function() {
-            // Show Digital E-Pass on page
-            const formWrapper = document.getElementById('rsvp-form-wrapper');
-            const epassWrapper = document.getElementById('epass-wrapper');
-            if (formWrapper && epassWrapper) {
-                document.getElementById('ticket-id').textContent = `#${currentVipCode}`;
-                document.getElementById('pass-name').textContent = currentFormalName;
-                drawSimulatedQrCode(`${currentVipCode}|${currentGuestName}|${currentAdminWa}`);
-
-                formWrapper.classList.add('hidden');
-                epassWrapper.classList.remove('hidden');
-                epassWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            const thankYouModal = document.getElementById('thankyou-modal');
+            const thankYouGuestEl = document.getElementById('thankyou-guest-name');
+            if (thankYouGuestEl) {
+                thankYouGuestEl.textContent = currentFormalName ? `${currentFormalName} ` : '';
+            }
+            if (thankYouModal) {
+                thankYouModal.classList.remove('hidden');
+                thankYouModal.classList.add('flex');
             }
 
             showToast('Membuka WhatsApp untuk mengirim konfirmasi kehadiran...', 'emerald');
             openWhatsAppDirect();
         };
 
-        window.resetRegistration = function() {
-            const formWrapper = document.getElementById('rsvp-form-wrapper');
-            const epassWrapper = document.getElementById('epass-wrapper');
-            if (formWrapper && epassWrapper) {
-                epassWrapper.classList.add('hidden');
-                formWrapper.classList.remove('hidden');
-            }
-        };
-
         window.shareToWhatsApp = function() {
             const inviteUrl = buildInvitationUrl();
             const greeting = currentFormalName ? `Kepada Yth. ${currentFormalName},\n\n` : '';
             const text = encodeURIComponent(
-                `${greeting}Kami mengundang Anda untuk menghadiri acara eksklusif *The Next Market Opportunity: ARE YOU READY?* bersama *TPFx Surabaya*.\n\n📅 Jumat, 18 Desember 2026\n⏰ 18.00 WIB – Selesai\n📍 P.S.I Coffee & Spiku Surabaya\n\nAkses undangan VIP Anda melalui tautan berikut:\n${inviteUrl}`
+                `${greeting}Kami mengundang Anda untuk menghadiri acara eksklusif *The Next Market Opportunity: ARE YOU READY?* bersama *TPFx Surabaya*.\n\n📅 Jumat, 18 Desember 2026\n⏰ 18.00 WIB – Selesai\n📍 P.S.I Coffee & Spiku Musi Surabaya (https://maps.app.goo.gl/1qYXTpxJgqbGBMcQ7)\n\nAkses undangan VIP Anda melalui tautan berikut:\n${inviteUrl}`
             );
             window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
         };
@@ -1153,7 +1074,7 @@
                 : 'border-gold-400/50 bg-navy-900/95 text-gold-200';
             const iconClass = variant === 'emerald'
                 ? 'fa-circle-check text-emerald-400'
-                : 'fa-sparkles text-gold-400';
+                : 'fa-bolt text-gold-400';
 
             toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border ${borderClass} shadow-2xl backdrop-blur-md text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0`;
             toast.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${message}</span>`;
@@ -1220,13 +1141,19 @@
         function initApp() {
             const initialSlug = resolveInitialSlugFromUrl();
 
-            // Close modals on backdrop click
-            ['speaker-modal', 'share-modal'].forEach(id => {
+            // Close modals on backdrop click or Escape key
+            ['speaker-modal', 'share-modal', 'thankyou-modal'].forEach(id => {
                 const modal = document.getElementById(id);
                 if (modal) {
                     modal.addEventListener('click', (e) => {
                         if (e.target === modal) closeModal(id);
                     });
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    ['speaker-modal', 'share-modal', 'thankyou-modal'].forEach(closeModal);
                 }
             });
 
