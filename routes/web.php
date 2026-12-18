@@ -58,6 +58,7 @@ Route::middleware(['auth'])->group(function () {
         Route::post('/', 'store')->name('store');
         Route::get('/{guest}', 'show')->name('show');
         Route::patch('/{guest}', 'update')->name('update');
+        Route::delete('/{guest:id}', 'destroy')->whereNumber('guest')->name('destroy');
         Route::post('/{guest}/check-in', 'checkIn')->name('check-in');
     });
 

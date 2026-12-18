@@ -22,7 +22,10 @@ class InvitationGuestController extends Controller
                 ->orderBy('name')
                 ->orderBy('id')
                 ->get()
-                ->map(fn (InvitationGuest $guest): array => $this->guestData($guest)),
+                ->map(fn (InvitationGuest $guest): array => [
+                    ...$this->guestData($guest),
+                    'deleteUrl' => route('invitation-guests.destroy', $guest->id),
+                ]),
             'storeUrl' => route('invitation-guests.store'),
             'dashboardUrl' => route('admin.dashboard'),
         ]);
@@ -70,6 +73,13 @@ class InvitationGuestController extends Controller
         }, 3);
 
         return to_route('invitation-guests.index')->with('success', 'Data tamu diperbarui.');
+    }
+
+    public function destroy(InvitationGuest $guest): RedirectResponse
+    {
+        $guest->delete();
+
+        return to_route('invitation-guests.index')->with('success', 'Tamu dihapus.');
     }
 
     public function checkIn(InvitationGuest $guest): JsonResponse

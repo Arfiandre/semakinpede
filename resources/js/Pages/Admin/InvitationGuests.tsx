@@ -1,5 +1,5 @@
-import { Head, Link, useForm, usePage } from "@inertiajs/react";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Pencil, Plus, Search, UsersRound } from "lucide-react";
+import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Pencil, Plus, Search, Trash2, UsersRound } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 export type InvitationGuest = {
@@ -10,8 +10,10 @@ export type InvitationGuest = {
   url: string;
 };
 
+type InvitationGuestRow = InvitationGuest & { deleteUrl: string };
+
 interface InvitationGuestsProps {
-  guests: InvitationGuest[];
+  guests: InvitationGuestRow[];
   storeUrl: string;
   dashboardUrl: string;
 }
@@ -35,6 +37,7 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
   const { flash } = usePage<{ flash: { success: string | null } }>().props;
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<InvitationGuest | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const form = useForm({ name: "", salutation: "", present: false });
   const search = query.trim().toLocaleLowerCase("id-ID");
@@ -56,13 +59,27 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
 
   function saveGuest(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (form.processing) return;
+    if (form.processing || deleting) return;
     const options = { preserveScroll: true, onSuccess: resetForm };
     if (editing) {
       form.patch(editing.url, options);
     } else {
       form.post(storeUrl, options);
     }
+  }
+
+  function deleteGuest(guest: InvitationGuestRow) {
+    if (form.processing || deleting) return;
+
+    router.delete(guest.deleteUrl, {
+      preserveScroll: true,
+      onBefore: () => window.confirm(`Hapus tamu "${guest.name}" beserta data kehadirannya? Penghapusan ini permanen.`),
+      onStart: () => setDeleting(true),
+      onSuccess: () => {
+        if (editing?.id === guest.id) resetForm();
+      },
+      onFinish: () => setDeleting(false),
+    });
   }
 
   return (
@@ -141,7 +158,7 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
                 {form.errors.present && <p id="invitation-guest-status-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.present}</p>}
               </div>
               <div className="flex gap-2">
-                <button type="submit" disabled={form.processing} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-gold-300 px-3 text-sm font-bold text-navy-950 hover:bg-gold-200 disabled:opacity-60">
+                <button type="submit" disabled={form.processing || deleting} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-gold-300 px-3 text-sm font-bold text-navy-950 hover:bg-gold-200 disabled:opacity-60">
                   {editing ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                   {form.processing ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah tamu"}
                 </button>
@@ -180,10 +197,16 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
                       </span>
                       {guest.checkedInAt && <time className="block text-xs text-slate-300" dateTime={guest.checkedInAt}>{attendanceTime.format(new Date(guest.checkedInAt))} WIB</time>}
                     </div>
-                    <button type="button" onClick={() => editGuest(guest)} disabled={form.processing} aria-label={`Edit ${guest.name}`}
-                      className="col-start-2 row-start-1 row-span-2 flex size-11 items-center justify-center rounded-lg border border-navy-700 text-slate-200 hover:bg-navy-800 disabled:opacity-50 sm:col-start-3 sm:row-span-1">
-                      <Pencil className="size-4" aria-hidden="true" />
-                    </button>
+                    <div className="col-start-2 row-start-1 row-span-2 flex items-center gap-2 sm:col-start-3 sm:row-span-1">
+                      <button type="button" onClick={() => editGuest(guest)} disabled={form.processing || deleting} aria-label={`Edit ${guest.name}`}
+                        className="flex size-11 items-center justify-center rounded-lg border border-navy-700 text-slate-200 hover:bg-navy-800 disabled:opacity-50">
+                        <Pencil className="size-4" aria-hidden="true" />
+                      </button>
+                      <button type="button" onClick={() => deleteGuest(guest)} disabled={form.processing || deleting} aria-label={`Hapus ${guest.name}`}
+                        className="flex size-11 items-center justify-center rounded-lg border border-rose-900/70 text-rose-300 hover:bg-rose-950/60 disabled:opacity-50">
+                        <Trash2 className="size-4" aria-hidden="true" />
+                      </button>
+                    </div>
                   </li>
                 ))}
               </ul>

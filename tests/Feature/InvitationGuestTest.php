@@ -22,6 +22,7 @@ class InvitationGuestTest extends TestCase
         $this->postJson(route('invitation-guests.store'), ['name' => 'Rani', 'present' => true])->assertUnauthorized();
         $this->patchJson(route('invitation-guests.update', $guest), ['name' => 'Rani', 'present' => true])->assertUnauthorized();
         $this->postJson(route('invitation-guests.check-in', $guest))->assertUnauthorized();
+        $this->deleteJson(route('invitation-guests.destroy', $guest->id))->assertUnauthorized();
 
         $this->assertDatabaseCount('invitation_guests', 1);
         $this->assertDatabaseHas('invitation_guests', ['id' => $guest->id, 'name' => $guest->name, 'checked_in_at' => null]);
@@ -42,6 +43,7 @@ class InvitationGuestTest extends TestCase
             ->where('guests.0.name', 'Ayu Rahma')
             ->where('guests.0.salutation', 'Yang Terhormat Dr.')
             ->where('guests.0.checkedInAt', null)
+            ->where('guests.0.deleteUrl', route('invitation-guests.destroy', $guest->id))
             ->where('guests.0.url', route('invitation-guests.show', $guest)));
 
         $this->get('/tamu-undangan/ayu-rahma')->assertInertia(fn (Assert $page) => $page
@@ -93,6 +95,29 @@ class InvitationGuestTest extends TestCase
             'salutation' => 'Sdr.',
             'checked_in_at' => null,
         ]);
+    }
+
+    public function test_admin_can_delete_only_the_selected_guest_and_close_their_check_in_page(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $guest = InvitationGuest::factory()->create([
+            'name' => 'Dimas Saputra',
+            'slug' => 'dimas-saputra',
+            'checked_in_at' => now(),
+        ]);
+        $otherGuest = InvitationGuest::factory()->create([
+            'name' => 'Dimas Saputra',
+            'slug' => 'dimas-saputra-lain',
+        ]);
+        $deleteUrl = route('invitation-guests.destroy', $guest->id);
+
+        $this->delete($deleteUrl)->assertRedirect(route('invitation-guests.index'))
+            ->assertSessionHas('success', 'Tamu dihapus.');
+
+        $this->assertModelMissing($guest);
+        $this->assertModelExists($otherGuest);
+        $this->get(route('invitation-guests.show', $guest))->assertNotFound();
+        $this->delete($deleteUrl)->assertNotFound();
     }
 
     #[TestWith([['salutation' => ' '], null])]
