@@ -44,17 +44,16 @@ class InvitationGuestController extends Controller
 
     public function import(Request $request, InvitationGuestSpreadsheet $spreadsheet): RedirectResponse
     {
+        $maxEncodedLength = 4 * intdiv(InvitationGuestSpreadsheet::MAX_FILE_BYTES + 2, 3);
         $validated = $request->validate([
-            'file' => ['bail', 'required', 'file', 'max:2048', 'extensions:xlsx', 'mimes:xlsx,zip'],
+            'file' => ['bail', 'required', 'string', 'max:'.$maxEncodedLength],
         ], [
             'file.required' => 'Pilih file Excel untuk diimpor.',
-            'file.uploaded' => 'File gagal diunggah. Gunakan file Excel maksimal 2 MB.',
+            'file.string' => 'File Excel tidak dapat dibaca.',
             'file.max' => 'Ukuran file Excel maksimal 2 MB.',
-            'file.extensions' => 'Gunakan file Excel berformat .xlsx.',
-            'file.mimes' => 'Gunakan file Excel berformat .xlsx.',
         ]);
 
-        $guests = $spreadsheet->read($validated['file']->getPathname());
+        $guests = $spreadsheet->read($validated['file']);
 
         DB::transaction(function () use ($guests): void {
             foreach ($guests as $guest) {

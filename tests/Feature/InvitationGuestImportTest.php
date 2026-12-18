@@ -5,7 +5,6 @@ namespace Tests\Feature;
 use App\Models\InvitationGuest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 use ZipArchive;
 
@@ -31,7 +30,7 @@ class InvitationGuestImportTest extends TestCase
             <row r="5"><c r="C5" t="inlineStr"><is><r><t>Bela</t></r><r><t xml:space="preserve"> Rahma</t></r></is></c></row>
             XML, '<si><t> Kata SAPAAN </t></si><si><t>Nama Tamu</t></si><si><t> Ibu </t></si><si><t> Rani &amp; Putri </t></si>');
 
-        $this->post(route('invitation-guests.import'), ['file' => $file])
+        $this->postJson(route('invitation-guests.import'), ['file' => $file])
             ->assertRedirect(route('invitation-guests.index'))
             ->assertSessionHas('success', '2 tamu berhasil diimpor.');
 
@@ -51,7 +50,7 @@ class InvitationGuestImportTest extends TestCase
             <row r="2"><c r="A2" t="inlineStr"><is><t>Ayu Rahma</t></is></c></row>
             XML);
 
-        $this->post(route('invitation-guests.import'), ['file' => $file])
+        $this->postJson(route('invitation-guests.import'), ['file' => $file])
             ->assertRedirect(route('invitation-guests.index'));
 
         $this->assertDatabaseHas('invitation_guests', ['name' => 'Ayu Rahma', 'salutation' => null, 'checked_in_at' => null]);
@@ -100,7 +99,7 @@ class InvitationGuestImportTest extends TestCase
     public function test_import_rejects_a_file_that_is_not_a_readable_workbook(): void
     {
         $this->actingAs(User::factory()->create());
-        $file = UploadedFile::fake()->createWithContent('daftar.xlsx', 'Bukan workbook');
+        $file = base64_encode('Bukan workbook');
 
         $this->postJson(route('invitation-guests.import'), ['file' => $file])
             ->assertUnprocessable()
@@ -109,7 +108,7 @@ class InvitationGuestImportTest extends TestCase
         $this->assertDatabaseCount('invitation_guests', 0);
     }
 
-    private function workbook(string $rows, ?string $sharedStrings = null): UploadedFile
+    private function workbook(string $rows, ?string $sharedStrings = null): string
     {
         $path = tempnam(sys_get_temp_dir(), 'tamu-xlsx-');
         $archive = new ZipArchive;
@@ -133,7 +132,7 @@ class InvitationGuestImportTest extends TestCase
             }
             $archive->close();
 
-            return UploadedFile::fake()->createWithContent('daftar.xlsx', file_get_contents($path));
+            return base64_encode(file_get_contents($path));
         } finally {
             unlink($path);
         }

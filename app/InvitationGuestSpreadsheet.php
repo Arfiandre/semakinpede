@@ -7,10 +7,13 @@ use DOMElement;
 use DOMXPath;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use RuntimeException;
 use ZipArchive;
 
 class InvitationGuestSpreadsheet
 {
+    public const MAX_FILE_BYTES = 2 * 1024 * 1024;
+
     private const MAX_XML_BYTES = 4 * 1024 * 1024;
 
     private const MAX_GUESTS = 1000;
@@ -22,7 +25,36 @@ class InvitationGuestSpreadsheet
     /**
      * @return list<array{name: string, salutation: ?string}>
      */
-    public function read(string $path): array
+    public function read(string $encodedFile): array
+    {
+        $content = base64_decode($encodedFile, true);
+        if ($content === false || $content === '') {
+            $this->invalid('File Excel tidak dapat dibaca.');
+        }
+        if (strlen($content) > self::MAX_FILE_BYTES) {
+            $this->invalid('Ukuran file Excel maksimal 2 MB.');
+        }
+
+        $path = tempnam(sys_get_temp_dir(), 'tamu-impor-');
+        if ($path === false) {
+            throw new RuntimeException('Unable to create the temporary guest spreadsheet.');
+        }
+
+        try {
+            if (file_put_contents($path, $content) !== strlen($content)) {
+                throw new RuntimeException('Unable to write the temporary guest spreadsheet.');
+            }
+
+            return $this->readArchive($path);
+        } finally {
+            unlink($path);
+        }
+    }
+
+    /**
+     * @return list<array{name: string, salutation: ?string}>
+     */
+    private function readArchive(string $path): array
     {
         $archive = new ZipArchive;
         if ($archive->open($path, ZipArchive::RDONLY) !== true) {

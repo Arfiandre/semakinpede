@@ -49,8 +49,9 @@ export default function InvitationGuests({ guests, storeUrl, importUrl, dashboar
   const [importOpen, setImportOpen] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
+  const importReader = useRef<FileReader | null>(null);
   const form = useForm({ name: "", salutation: "", present: false });
-  const importForm = useForm<{ file: File | null }>({ file: null });
+  const importForm = useForm({ file: "" });
   const searchTerms = normalizeGuestSearch(query).match(/\S+/g) ?? [];
   const hasFilters = searchTerms.length > 0 || attendanceFilter !== "all";
   const showResultCount = hasFilters && guests.length > 0;
@@ -130,6 +131,31 @@ export default function InvitationGuests({ guests, storeUrl, importUrl, dashboar
     });
   }
 
+  function selectImportFile(file: File | undefined) {
+    importReader.current?.abort();
+    importForm.setData("file", "");
+    importForm.clearErrors("file");
+    if (!file) return;
+    if (!/\.xlsx$/i.test(file.name)) {
+      importForm.setError("file", "Gunakan file Excel berformat .xlsx.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      importForm.setError("file", "Ukuran file Excel maksimal 2 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    importReader.current = reader;
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        importForm.setData("file", reader.result.slice(reader.result.indexOf(",") + 1));
+      }
+    };
+    reader.onerror = () => importForm.setError("file", "File Excel tidak dapat dibaca.");
+    reader.readAsDataURL(file);
+  }
+
   return (
     <main className="min-h-svh bg-navy-950 text-slate-100">
       <Head title="Tamu Undangan" />
@@ -188,6 +214,7 @@ export default function InvitationGuests({ guests, storeUrl, importUrl, dashboar
                   </a>
                   <button type="button" aria-expanded={importOpen} aria-controls="guest-import-form" disabled={importForm.processing}
                     onClick={() => {
+                      importReader.current?.abort();
                       importForm.resetAndClearErrors();
                       setImportOpen(!importOpen);
                     }}
@@ -212,10 +239,7 @@ export default function InvitationGuests({ guests, storeUrl, importUrl, dashboar
                     aria-invalid={Boolean(importForm.errors.file)}
                     aria-describedby={importForm.errors.file ? "guest-import-help guest-import-error" : "guest-import-help"}
                     className={`${inputClass} min-w-0 py-2 file:mr-3 file:rounded-md file:border-0 file:bg-navy-700 file:px-2.5 file:py-1.5 file:font-medium file:text-white`}
-                    onChange={(event) => {
-                      importForm.clearErrors("file");
-                      importForm.setData("file", event.target.files?.[0] ?? null);
-                    }} />
+                    onChange={(event) => selectImportFile(event.target.files?.[0])} />
                   {importForm.errors.file && <p id="guest-import-error" role="alert" className="text-sm text-rose-300">{importForm.errors.file}</p>}
                   <button type="submit" disabled={!importForm.data.file || importForm.processing}
                     className="w-fit rounded-lg bg-gold-300 px-4 py-2.5 text-sm font-bold text-navy-950 enabled:hover:bg-gold-200 disabled:opacity-60">
