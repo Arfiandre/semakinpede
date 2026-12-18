@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Pencil, Plus, Search, Trash2, UsersRound } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Pencil, Plus, Search, Trash2, UsersRound, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 
 export type InvitationGuest = {
@@ -33,15 +33,24 @@ const candles = [
   { bottom: "45%", height: "44%", body: "48%", rising: true },
 ];
 
+function normalizeGuestSearch(value: string) {
+  return value.toLocaleLowerCase("id-ID").normalize("NFD").replace(/\p{M}/gu, "");
+}
+
 export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: InvitationGuestsProps) {
   const { flash } = usePage<{ flash: { success: string | null } }>().props;
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<InvitationGuest | null>(null);
   const [deleting, setDeleting] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const form = useForm({ name: "", salutation: "", present: false });
-  const search = query.trim().toLocaleLowerCase("id-ID");
-  const visibleGuests = guests.filter((guest) => guest.name.toLocaleLowerCase("id-ID").includes(search));
+  const searchTerms = normalizeGuestSearch(query).match(/\S+/g) ?? [];
+  const showResultCount = searchTerms.length > 0 && guests.length > 0;
+  const visibleGuests = searchTerms.length === 0 ? guests : guests.filter((guest) => {
+    const displayName = normalizeGuestSearch(`${guest.salutation ?? ""} ${guest.name}`);
+    return searchTerms.every((term) => displayName.includes(term));
+  });
   const presentCount = guests.filter((guest) => guest.checkedInAt !== null).length;
   const inputClass = "min-h-12 w-full rounded-lg border border-slate-700 bg-navy-950 px-3.5 text-sm text-slate-50 outline-none placeholder:text-slate-400";
 
@@ -129,52 +138,33 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
         </div>
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-          <section aria-labelledby="guest-form-title" className="rounded-xl border border-navy-700 bg-navy-900 p-5 lg:order-2">
-            <h2 id="guest-form-title" className="text-lg font-semibold text-white">{editing ? "Edit tamu" : "Tambah tamu"}</h2>
-            <form onSubmit={saveGuest} className="mt-4 grid gap-4">
-              <div>
-                <label htmlFor="invitation-guest-salutation" className="mb-1.5 block text-sm font-medium text-slate-200">Kata sapaan <span className="font-normal text-slate-400">(opsional)</span></label>
-                <input id="invitation-guest-salutation" type="text" className={inputClass} value={form.data.salutation} maxLength={80}
-                  placeholder="Contoh: Bapak, Ibu, atau Dr."
-                  aria-invalid={Boolean(form.errors.salutation)} aria-describedby={form.errors.salutation ? "invitation-guest-salutation-error" : undefined}
-                  onChange={(event) => form.setData("salutation", event.target.value)} />
-                {form.errors.salutation && <p id="invitation-guest-salutation-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.salutation}</p>}
-              </div>
-              <div>
-                <label htmlFor="invitation-guest-name" className="mb-1.5 block text-sm font-medium text-slate-200">Nama tamu</label>
-                <input ref={nameInput} id="invitation-guest-name" className={inputClass} value={form.data.name} required maxLength={160}
-                  aria-invalid={Boolean(form.errors.name)} aria-describedby={form.errors.name ? "invitation-guest-name-error" : undefined}
-                  onChange={(event) => form.setData("name", event.target.value)} />
-                {form.errors.name && <p id="invitation-guest-name-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.name}</p>}
-              </div>
-              <div>
-                <label htmlFor="invitation-guest-status" className="mb-1.5 block text-sm font-medium text-slate-200">Status kehadiran</label>
-                <select id="invitation-guest-status" className={inputClass} value={form.data.present ? "present" : "pending"}
-                  aria-invalid={Boolean(form.errors.present)} aria-describedby={form.errors.present ? "invitation-guest-status-error" : undefined}
-                  onChange={(event) => form.setData("present", event.target.value === "present")}>
-                  <option value="pending">Belum hadir</option>
-                  <option value="present">Hadir</option>
-                </select>
-                {form.errors.present && <p id="invitation-guest-status-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.present}</p>}
-              </div>
-              <div className="flex gap-2">
-                <button type="submit" disabled={form.processing || deleting} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-gold-300 px-3 text-sm font-bold text-navy-950 hover:bg-gold-200 disabled:opacity-60">
-                  {editing ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
-                  {form.processing ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah tamu"}
-                </button>
-                {editing && <button type="button" onClick={resetForm} disabled={form.processing} className="min-h-11 rounded-lg border border-slate-700 px-3 text-sm text-slate-200 hover:bg-navy-800">Batal</button>}
-              </div>
-            </form>
-          </section>
-
           <section aria-labelledby="guest-list-title" className="min-w-0 overflow-hidden rounded-xl border border-navy-700 bg-navy-900">
-            <div className="flex flex-col gap-3 border-b border-navy-700 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-              <h2 id="guest-list-title" className="text-lg font-semibold text-white">Daftar tamu</h2>
-              <div className="relative sm:w-56">
-                <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-slate-400" aria-hidden="true" />
-                <input aria-label="Cari nama tamu" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Cari nama" className={`${inputClass} pl-9`} />
+            <div className="grid gap-3 border-b border-navy-700 p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-3">
+                <h2 id="guest-list-title" className="text-lg font-semibold text-white">Daftar tamu</h2>
+                <a href="#guest-form" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold-200 hover:text-gold-100 lg:hidden">
+                  {editing ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+                  {editing ? "Edit tamu" : "Tambah tamu"}
+                </a>
               </div>
+              <div role="search" className="relative">
+                <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-slate-400" aria-hidden="true" />
+                <input ref={searchInput} aria-label="Cari nama tamu" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Cari nama atau kata sapaan" className={`${inputClass} pr-12 pl-9 [&::-webkit-search-cancel-button]:appearance-none`} />
+                {query && (
+                  <button type="button" aria-label="Kosongkan pencarian"
+                    className="absolute inset-y-0 right-0.5 my-auto grid size-11 place-items-center rounded-md text-slate-300 hover:text-white"
+                    onClick={() => {
+                      setQuery("");
+                      searchInput.current?.focus();
+                    }}>
+                    <X className="size-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <p role="status" className={showResultCount ? "text-sm text-slate-300" : "sr-only"}>
+                {showResultCount && `${visibleGuests.length} dari ${guests.length} tamu`}
+              </p>
             </div>
             {visibleGuests.length === 0 ? (
               <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
@@ -211,6 +201,44 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
                 ))}
               </ul>
             )}
+          </section>
+
+          <section id="guest-form" tabIndex={-1} aria-labelledby="guest-form-title" className="rounded-xl border border-navy-700 bg-navy-900 p-5">
+            <h2 id="guest-form-title" className="text-lg font-semibold text-white">{editing ? "Edit tamu" : "Tambah tamu"}</h2>
+            <form onSubmit={saveGuest} className="mt-4 grid gap-4">
+              <div>
+                <label htmlFor="invitation-guest-salutation" className="mb-1.5 block text-sm font-medium text-slate-200">Kata sapaan <span className="font-normal text-slate-400">(opsional)</span></label>
+                <input id="invitation-guest-salutation" type="text" className={inputClass} value={form.data.salutation} maxLength={80}
+                  placeholder="Contoh: Bapak, Ibu, atau Dr."
+                  aria-invalid={Boolean(form.errors.salutation)} aria-describedby={form.errors.salutation ? "invitation-guest-salutation-error" : undefined}
+                  onChange={(event) => form.setData("salutation", event.target.value)} />
+                {form.errors.salutation && <p id="invitation-guest-salutation-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.salutation}</p>}
+              </div>
+              <div>
+                <label htmlFor="invitation-guest-name" className="mb-1.5 block text-sm font-medium text-slate-200">Nama tamu</label>
+                <input ref={nameInput} id="invitation-guest-name" className={inputClass} value={form.data.name} required maxLength={160}
+                  aria-invalid={Boolean(form.errors.name)} aria-describedby={form.errors.name ? "invitation-guest-name-error" : undefined}
+                  onChange={(event) => form.setData("name", event.target.value)} />
+                {form.errors.name && <p id="invitation-guest-name-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.name}</p>}
+              </div>
+              <div>
+                <label htmlFor="invitation-guest-status" className="mb-1.5 block text-sm font-medium text-slate-200">Status kehadiran</label>
+                <select id="invitation-guest-status" className={inputClass} value={form.data.present ? "present" : "pending"}
+                  aria-invalid={Boolean(form.errors.present)} aria-describedby={form.errors.present ? "invitation-guest-status-error" : undefined}
+                  onChange={(event) => form.setData("present", event.target.value === "present")}>
+                  <option value="pending">Belum hadir</option>
+                  <option value="present">Hadir</option>
+                </select>
+                {form.errors.present && <p id="invitation-guest-status-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.present}</p>}
+              </div>
+              <div className="flex gap-2">
+                <button type="submit" disabled={form.processing || deleting} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-gold-300 px-3 text-sm font-bold text-navy-950 hover:bg-gold-200 disabled:opacity-60">
+                  {editing ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+                  {form.processing ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah tamu"}
+                </button>
+                {editing && <button type="button" onClick={resetForm} disabled={form.processing} className="min-h-11 rounded-lg border border-slate-700 px-3 text-sm text-slate-200 hover:bg-navy-800">Batal</button>}
+              </div>
+            </form>
           </section>
         </div>
       </div>
