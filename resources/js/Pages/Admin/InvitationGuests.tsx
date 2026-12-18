@@ -1,5 +1,5 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Download, Pencil, Plus, Search, Trash2, UsersRound, X } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Download, Pencil, Plus, Search, Trash2, Upload, UsersRound, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { downloadXlsx } from "@/lib/xlsxExporter";
 
@@ -17,6 +17,7 @@ type AttendanceFilter = "all" | "present" | "pending";
 interface InvitationGuestsProps {
   guests: InvitationGuestRow[];
   storeUrl: string;
+  importUrl: string;
   dashboardUrl: string;
 }
 
@@ -39,15 +40,17 @@ function normalizeGuestSearch(value: string) {
   return value.toLocaleLowerCase("id-ID").normalize("NFD").replace(/\p{M}/gu, "");
 }
 
-export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: InvitationGuestsProps) {
+export default function InvitationGuests({ guests, storeUrl, importUrl, dashboardUrl }: InvitationGuestsProps) {
   const { flash } = usePage<{ flash: { success: string | null } }>().props;
   const [query, setQuery] = useState("");
   const [attendanceFilter, setAttendanceFilter] = useState<AttendanceFilter>("all");
   const [editing, setEditing] = useState<InvitationGuest | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const form = useForm({ name: "", salutation: "", present: false });
+  const importForm = useForm<{ file: File | null }>({ file: null });
   const searchTerms = normalizeGuestSearch(query).match(/\S+/g) ?? [];
   const hasFilters = searchTerms.length > 0 || attendanceFilter !== "all";
   const showResultCount = hasFilters && guests.length > 0;
@@ -114,6 +117,19 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
     });
   }
 
+  function importGuests(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!importForm.data.file || importForm.processing) return;
+
+    importForm.post(importUrl, {
+      preserveScroll: true,
+      onSuccess: () => {
+        importForm.resetAndClearErrors();
+        setImportOpen(false);
+      },
+    });
+  }
+
   return (
     <main className="min-h-svh bg-navy-950 text-slate-100">
       <Head title="Tamu Undangan" />
@@ -170,12 +186,43 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
                     {editing ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
                     {editing ? "Edit tamu" : "Tambah tamu"}
                   </a>
+                  <button type="button" aria-expanded={importOpen} aria-controls="guest-import-form" disabled={importForm.processing}
+                    onClick={() => {
+                      importForm.resetAndClearErrors();
+                      setImportOpen(!importOpen);
+                    }}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-navy-600 px-3 text-sm font-semibold text-gold-100 enabled:hover:bg-navy-800 disabled:opacity-50">
+                    <Upload className="size-4" aria-hidden="true" /> Impor Excel
+                  </button>
                   <button type="button" onClick={exportGuests} disabled={visibleGuests.length === 0}
                     className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-800 bg-emerald-950/50 px-3 text-sm font-semibold text-emerald-200 enabled:hover:bg-emerald-900/60 disabled:opacity-50">
                     <Download className="size-4" aria-hidden="true" /> Ekspor Excel
                   </button>
                 </div>
               </div>
+              {importOpen && (
+                <form id="guest-import-form" onSubmit={importGuests} className="grid min-w-0 gap-3 rounded-lg border border-navy-700 bg-navy-950 p-4">
+                  <div>
+                    <label htmlFor="guest-import-file" className="text-sm font-semibold text-white">File Excel</label>
+                    <p id="guest-import-help" className="mt-1 text-sm text-slate-300">
+                      Gunakan lembar pertama dengan kolom <strong>Nama Tamu</strong> dan <strong>Kata Sapaan</strong> (opsional). Maksimal 1.000 tamu per file .xlsx berukuran 2 MB. Tamu baru berstatus Belum hadir.
+                    </p>
+                  </div>
+                  <input id="guest-import-file" type="file" required accept=".xlsx" disabled={importForm.processing}
+                    aria-invalid={Boolean(importForm.errors.file)}
+                    aria-describedby={importForm.errors.file ? "guest-import-help guest-import-error" : "guest-import-help"}
+                    className={`${inputClass} min-w-0 py-2 file:mr-3 file:rounded-md file:border-0 file:bg-navy-700 file:px-2.5 file:py-1.5 file:font-medium file:text-white`}
+                    onChange={(event) => {
+                      importForm.clearErrors("file");
+                      importForm.setData("file", event.target.files?.[0] ?? null);
+                    }} />
+                  {importForm.errors.file && <p id="guest-import-error" role="alert" className="text-sm text-rose-300">{importForm.errors.file}</p>}
+                  <button type="submit" disabled={!importForm.data.file || importForm.processing}
+                    className="w-fit rounded-lg bg-gold-300 px-4 py-2.5 text-sm font-bold text-navy-950 enabled:hover:bg-gold-200 disabled:opacity-60">
+                    {importForm.processing ? "Mengimpor…" : "Impor tamu"}
+                  </button>
+                </form>
+              )}
               <div role="search" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
                 <div className="relative">
                   <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-slate-400" aria-hidden="true" />

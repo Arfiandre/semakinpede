@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\InvitationGuestSpreadsheet;
 use App\Models\InvitationGuest;
+use Carbon\CarbonInterface;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -27,6 +29,7 @@ class InvitationGuestController extends Controller
                     'deleteUrl' => route('invitation-guests.destroy', $guest->id),
                 ]),
             'storeUrl' => route('invitation-guests.store'),
+            'importUrl' => route('invitation-guests.import'),
             'dashboardUrl' => route('admin.dashboard'),
         ]);
     }
@@ -34,21 +37,32 @@ class InvitationGuestController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateGuest($request);
-        $slug = Str::limit(Str::slug($validated['name']), 160, '') ?: 'tamu';
-        $attributes = [
-            ...Arr::only($validated, ['name', 'salutation']),
-            'checked_in_at' => $validated['present'] ? now() : null,
-        ];
-
-        $guest = InvitationGuest::query()->createOrFirst(['slug' => $slug], $attributes);
-        if (! $guest->wasRecentlyCreated) {
-            InvitationGuest::query()->create([
-                ...$attributes,
-                'slug' => $slug.'-'.Str::lower((string) Str::ulid()),
-            ]);
-        }
+        $this->createGuest($validated['name'], $validated['salutation'] ?? null, $validated['present'] ? now() : null);
 
         return to_route('invitation-guests.index')->with('success', 'Tamu ditambahkan.');
+    }
+
+    public function import(Request $request, InvitationGuestSpreadsheet $spreadsheet): RedirectResponse
+    {
+        $validated = $request->validate([
+            'file' => ['bail', 'required', 'file', 'max:2048', 'extensions:xlsx', 'mimes:xlsx,zip'],
+        ], [
+            'file.required' => 'Pilih file Excel untuk diimpor.',
+            'file.uploaded' => 'File gagal diunggah. Gunakan file Excel maksimal 2 MB.',
+            'file.max' => 'Ukuran file Excel maksimal 2 MB.',
+            'file.extensions' => 'Gunakan file Excel berformat .xlsx.',
+            'file.mimes' => 'Gunakan file Excel berformat .xlsx.',
+        ]);
+
+        $guests = $spreadsheet->read($validated['file']->getPathname());
+
+        DB::transaction(function () use ($guests): void {
+            foreach ($guests as $guest) {
+                $this->createGuest($guest['name'], $guest['salutation']);
+            }
+        }, 3);
+
+        return to_route('invitation-guests.index')->with('success', count($guests).' tamu berhasil diimpor.');
     }
 
     public function show(InvitationGuest $guest): Response
@@ -92,6 +106,24 @@ class InvitationGuestController extends Controller
         return response()->json([
             'checkedInAt' => $guest->refresh()->checked_in_at?->toIso8601String(),
         ]);
+    }
+
+    private function createGuest(string $name, ?string $salutation, ?CarbonInterface $checkedInAt = null): void
+    {
+        $slug = Str::limit(Str::slug($name), 160, '') ?: 'tamu';
+        $attributes = [
+            'name' => $name,
+            'salutation' => $salutation,
+            'checked_in_at' => $checkedInAt,
+        ];
+
+        $guest = InvitationGuest::query()->createOrFirst(['slug' => $slug], $attributes);
+        if (! $guest->wasRecentlyCreated) {
+            InvitationGuest::query()->create([
+                ...$attributes,
+                'slug' => $slug.'-'.Str::lower((string) Str::ulid()),
+            ]);
+        }
     }
 
     /**

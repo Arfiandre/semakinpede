@@ -56,6 +56,7 @@ Route::middleware(['auth'])->group(function () {
     Route::prefix('tamu-undangan')->name('invitation-guests.')->controller(InvitationGuestController::class)->group(function () {
         Route::get('/', 'index')->name('index');
         Route::post('/', 'store')->name('store');
+        Route::post('/impor', 'import')->name('import');
         Route::get('/{guest}', 'show')->name('show');
         Route::patch('/{guest}', 'update')->name('update');
         Route::delete('/{guest:id}', 'destroy')->whereNumber('guest')->name('destroy');
