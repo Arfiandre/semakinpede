@@ -6,6 +6,7 @@ use App\Http\Controllers\BrokerController;
 use App\Http\Controllers\DatabaseBackupController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\InvitationGuestController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\SettingController;
@@ -51,6 +52,14 @@ Route::middleware(['auth'])->group(function () {
 
     // Superadmin Competition Participants View Page
     Route::get('/admin/participants', [AdminController::class, 'participants'])->name('admin.participants');
+
+    Route::prefix('tamu-undangan')->name('invitation-guests.')->controller(InvitationGuestController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{guest}', 'show')->name('show');
+        Route::patch('/{guest}', 'update')->name('update');
+        Route::post('/{guest}/check-in', 'checkIn')->name('check-in');
+    });
 
     // Protected API Endpoints for Admin Management
     Route::prefix('api')->group(function () {

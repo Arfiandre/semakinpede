@@ -19,6 +19,7 @@ export interface AdminSecuritySettings {
 
 export interface LoginResult {
   success: boolean;
+  redirect?: string;
   error?: string;
   lockedUntil?: number;
   remainingAttempts?: number;

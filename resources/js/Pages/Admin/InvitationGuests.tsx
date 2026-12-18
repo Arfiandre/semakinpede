@@ -1,0 +1,187 @@
+import { Head, Link, useForm, usePage } from "@inertiajs/react";
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Pencil, Plus, Search, UsersRound } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+
+export type InvitationGuest = {
+  id: number;
+  name: string;
+  checkedInAt: string | null;
+  url: string;
+};
+
+interface InvitationGuestsProps {
+  guests: InvitationGuest[];
+  storeUrl: string;
+  dashboardUrl: string;
+}
+
+const attendanceTime = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta",
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+const candles = [
+  { bottom: "15%", height: "40%", body: "44%", rising: true },
+  { bottom: "25%", height: "33%", body: "54%", rising: false },
+  { bottom: "22%", height: "39%", body: "38%", rising: true },
+  { bottom: "38%", height: "37%", body: "61%", rising: true },
+  { bottom: "48%", height: "32%", body: "44%", rising: false },
+  { bottom: "45%", height: "44%", body: "48%", rising: true },
+];
+
+export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: InvitationGuestsProps) {
+  const { flash } = usePage<{ flash: { success: string | null } }>().props;
+  const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState<InvitationGuest | null>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  const form = useForm({ name: "", present: false });
+  const search = query.trim().toLocaleLowerCase("id-ID");
+  const visibleGuests = guests.filter((guest) => guest.name.toLocaleLowerCase("id-ID").includes(search));
+  const presentCount = guests.filter((guest) => guest.checkedInAt !== null).length;
+  const inputClass = "min-h-12 w-full rounded-lg border border-slate-700 bg-navy-950 px-3.5 text-sm text-slate-50 outline-none placeholder:text-slate-400";
+
+  function editGuest(guest: InvitationGuest) {
+    setEditing(guest);
+    form.clearErrors();
+    form.setData({ name: guest.name, present: guest.checkedInAt !== null });
+    nameInput.current?.focus();
+  }
+
+  function resetForm() {
+    setEditing(null);
+    form.resetAndClearErrors();
+  }
+
+  function saveGuest(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (form.processing) return;
+    const options = { preserveScroll: true, onSuccess: resetForm };
+    if (editing) {
+      form.patch(editing.url, options);
+    } else {
+      form.post(storeUrl, options);
+    }
+  }
+
+  return (
+    <main className="min-h-svh bg-navy-950 text-slate-100">
+      <Head title="Tamu Undangan" />
+      <div className="mx-auto max-w-6xl px-5 pb-14 pt-6 sm:px-8 lg:pt-9">
+        <Link href={dashboardUrl} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-300 hover:text-gold-200">
+          <ArrowLeft className="size-4" aria-hidden="true" /> Dashboard admin
+        </Link>
+
+        <header className="relative isolate mt-4 overflow-hidden rounded-2xl border border-navy-700 bg-navy-900 px-6 py-9 sm:px-9">
+          <div aria-hidden="true" className="absolute inset-y-0 right-0 hidden w-[42%] sm:block">
+            <div className="absolute inset-x-6 top-1/3 border-t border-navy-700/75" />
+            <div className="absolute inset-x-6 top-2/3 border-t border-navy-700/75" />
+            <div className="absolute inset-0 flex items-stretch justify-evenly px-7">
+              {candles.map((candle) => (
+                <div key={candle.bottom} className="relative w-6">
+                  <span className={`absolute left-1/2 w-px -translate-x-1/2 ${candle.rising ? "bg-emerald-400/70" : "bg-gold-400/60"}`} style={{ bottom: candle.bottom, height: candle.height }}>
+                    <span className={`absolute left-1/2 top-1/2 w-3 -translate-1/2 rounded-xs ${candle.rising ? "bg-emerald-400/75" : "bg-gold-400/75"}`} style={{ height: candle.body }} />
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="relative max-w-lg">
+            <p className="mb-3 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-gold-200">The Next Market Opportunity</p>
+            <h1 className="text-4xl font-bold tracking-tight text-white sm:text-5xl">Tamu undangan</h1>
+            <p className="mt-3 text-sm text-slate-300 sm:text-base">Pilih nama tamu untuk membuka halaman check-in.</p>
+          </div>
+        </header>
+
+        <dl className="mt-6 grid grid-cols-3 divide-x divide-navy-700 rounded-xl border border-navy-700 bg-navy-900">
+          {[
+            { label: "Total tamu", value: guests.length, color: "text-white" },
+            { label: "Hadir", value: presentCount, color: "text-emerald-300" },
+            { label: "Belum hadir", value: guests.length - presentCount, color: "text-gold-200" },
+          ].map(({ label, value, color }) => (
+            <div key={label} className="flex flex-col gap-1 px-3 py-4 sm:px-6">
+              <dt className="text-xs font-medium text-slate-300 sm:text-sm">{label}</dt>
+              <dd className={`font-mono text-2xl font-semibold tabular-nums sm:text-3xl ${color}`}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+
+        <div role="status" className={flash.success ? "mt-6 flex items-center gap-2 rounded-lg border border-emerald-900 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-200" : "sr-only"}>
+          {flash.success && <><Check className="size-4 shrink-0" aria-hidden="true" /> {flash.success}</>}
+        </div>
+
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <section aria-labelledby="guest-form-title" className="rounded-xl border border-navy-700 bg-navy-900 p-5 lg:order-2">
+            <h2 id="guest-form-title" className="text-lg font-semibold text-white">{editing ? "Edit tamu" : "Tambah tamu"}</h2>
+            <form onSubmit={saveGuest} className="mt-4 grid gap-4">
+              <div>
+                <label htmlFor="invitation-guest-name" className="mb-1.5 block text-sm font-medium text-slate-200">Nama tamu</label>
+                <input ref={nameInput} id="invitation-guest-name" className={inputClass} value={form.data.name} required maxLength={160}
+                  aria-invalid={Boolean(form.errors.name)} aria-describedby={form.errors.name ? "invitation-guest-name-error" : undefined}
+                  onChange={(event) => form.setData("name", event.target.value)} />
+                {form.errors.name && <p id="invitation-guest-name-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.name}</p>}
+              </div>
+              <div>
+                <label htmlFor="invitation-guest-status" className="mb-1.5 block text-sm font-medium text-slate-200">Status kehadiran</label>
+                <select id="invitation-guest-status" className={inputClass} value={form.data.present ? "present" : "pending"}
+                  aria-invalid={Boolean(form.errors.present)} aria-describedby={form.errors.present ? "invitation-guest-status-error" : undefined}
+                  onChange={(event) => form.setData("present", event.target.value === "present")}>
+                  <option value="pending">Belum hadir</option>
+                  <option value="present">Hadir</option>
+                </select>
+                {form.errors.present && <p id="invitation-guest-status-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.present}</p>}
+              </div>
+              <div className="flex gap-2">
+                <button type="submit" disabled={form.processing} className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-gold-300 px-3 text-sm font-bold text-navy-950 hover:bg-gold-200 disabled:opacity-60">
+                  {editing ? <Check className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+                  {form.processing ? "Menyimpan…" : editing ? "Simpan perubahan" : "Tambah tamu"}
+                </button>
+                {editing && <button type="button" onClick={resetForm} disabled={form.processing} className="min-h-11 rounded-lg border border-slate-700 px-3 text-sm text-slate-200 hover:bg-navy-800">Batal</button>}
+              </div>
+            </form>
+          </section>
+
+          <section aria-labelledby="guest-list-title" className="min-w-0 overflow-hidden rounded-xl border border-navy-700 bg-navy-900">
+            <div className="flex flex-col gap-3 border-b border-navy-700 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <h2 id="guest-list-title" className="text-lg font-semibold text-white">Daftar tamu</h2>
+              <div className="relative sm:w-56">
+                <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-slate-400" aria-hidden="true" />
+                <input aria-label="Cari nama tamu" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Cari nama" className={`${inputClass} pl-9`} />
+              </div>
+            </div>
+            {visibleGuests.length === 0 ? (
+              <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
+                <UsersRound className="mb-1 size-7 text-gold-200" aria-hidden="true" />
+                <p className="font-semibold text-white">{guests.length ? "Tamu tidak ditemukan" : "Belum ada tamu"}</p>
+                <p className="text-sm text-slate-300">{guests.length ? "Coba cari dengan nama lain." : "Isi formulir Tambah tamu untuk memulai."}</p>
+              </div>
+            ) : (
+              <ul className="divide-y divide-navy-700">
+                {visibleGuests.map((guest) => (
+                  <li key={guest.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 sm:grid-cols-[minmax(0,1fr)_9rem_auto] sm:px-5">
+                    <Link href={guest.url} className="group flex min-h-11 min-w-0 items-center gap-2 font-semibold text-white hover:text-gold-200">
+                      <span className="min-w-0 wrap-anywhere">{guest.name}</span>
+                      <ArrowUpRight className="size-4 shrink-0 text-gold-200" aria-hidden="true" />
+                    </Link>
+                    <div className="col-start-1 row-start-2 pb-1 sm:col-start-2 sm:row-start-1 sm:pb-0">
+                      <span className={`inline-flex items-center gap-1.5 text-xs font-semibold ${guest.checkedInAt ? "text-emerald-300" : "text-gold-200"}`}>
+                        {guest.checkedInAt ? <Check className="size-3.5" aria-hidden="true" /> : <ArrowDownRight className="size-3.5" aria-hidden="true" />}
+                        {guest.checkedInAt ? "Hadir" : "Belum hadir"}
+                      </span>
+                      {guest.checkedInAt && <time className="block text-xs text-slate-300" dateTime={guest.checkedInAt}>{attendanceTime.format(new Date(guest.checkedInAt))} WIB</time>}
+                    </div>
+                    <button type="button" onClick={() => editGuest(guest)} disabled={form.processing} aria-label={`Edit ${guest.name}`}
+                      className="col-start-2 row-start-1 row-span-2 flex size-11 items-center justify-center rounded-lg border border-navy-700 text-slate-200 hover:bg-navy-800 disabled:opacity-50 sm:col-start-3 sm:row-span-1">
+                      <Pencil className="size-4" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}

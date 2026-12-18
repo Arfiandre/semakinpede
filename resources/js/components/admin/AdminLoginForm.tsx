@@ -17,7 +17,7 @@ import {
 } from "@/lib/authStorage";
 
 interface AdminLoginFormProps {
-  onSuccess: () => void;
+  onSuccess: (redirect?: string) => void;
 }
 
 export default function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
@@ -69,7 +69,7 @@ export default function AdminLoginForm({ onSuccess }: AdminLoginFormProps) {
       const res = await authenticateSuperadmin(username, password, rememberMe);
 
       if (res.success) {
-        onSuccess();
+        onSuccess(res.redirect);
       } else {
         setErrorMessage(
           res.error || "Gagal masuk. Periksa kembali kredensial superadmin Anda."

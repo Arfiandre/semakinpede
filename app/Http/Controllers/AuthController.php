@@ -62,7 +62,7 @@ class AuthController extends Controller
                 return response()->json([
                     'success' => true,
                     'user' => Auth::user(),
-                    'redirect' => route('admin.dashboard'),
+                    'redirect' => redirect()->intended(route('admin.dashboard'))->getTargetUrl(),
                 ]);
             }
 

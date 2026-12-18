@@ -16,6 +16,7 @@ class AdminController extends Controller
     public function index(): Response
     {
         return Inertia::render('Admin/Dashboard', [
+            'invitationGuestsUrl' => route('invitation-guests.index'),
             'initialEvents' => fn () => Event::orderBy('start_date', 'asc')->get(),
             'initialBrokers' => fn () => Broker::orderBy('order', 'asc')->get(),
             'initialNews' => fn () => EconomicNews::limit(100)->get(),

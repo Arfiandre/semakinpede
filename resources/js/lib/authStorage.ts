@@ -191,7 +191,7 @@ export async function authenticateSuperadmin(
       return { success: false, error: response.message || "Login ditolak server." };
     }
     createAdminSession(response.user?.username || usernameInput.trim(), rememberMe);
-    return { success: true };
+    return { success: true, redirect: response.redirect };
   } catch (error: any) {
     const status = error.response?.status || error.status;
     return {

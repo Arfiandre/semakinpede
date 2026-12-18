@@ -25,8 +25,10 @@ export default function AdminLoginPage() {
     <>
       <Head title="Login Superadmin - Semakin Pede" />
       <AdminLoginForm
-        onSuccess={() => {
-          router.visit("/admin", { replace: true });
+        onSuccess={(redirect) => {
+          const destination = new URL(redirect || "/admin", window.location.origin);
+          const target = destination.origin === window.location.origin ? destination.pathname + destination.search : "/admin";
+          router.visit(target, { replace: true });
         }}
       />
     </>
