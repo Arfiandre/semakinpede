@@ -1,6 +1,7 @@
 import { Head, Link, router, useForm, usePage } from "@inertiajs/react";
-import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Pencil, Plus, Search, Trash2, UsersRound, X } from "lucide-react";
+import { ArrowDownRight, ArrowLeft, ArrowUpRight, Check, Download, Pencil, Plus, Search, Trash2, UsersRound, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
+import { downloadXlsx } from "@/lib/xlsxExporter";
 
 export type InvitationGuest = {
   id: number;
@@ -98,6 +99,21 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
     });
   }
 
+  function exportGuests() {
+    downloadXlsx({
+      filename: "tamu-undangan.xlsx",
+      sheetName: "Tamu Undangan",
+      headers: ["Nama Tamu", "Kata Sapaan", "Status Kehadiran", "Waktu Check-in (WIB)"],
+      rows: visibleGuests.map(({ name, salutation, checkedInAt }) => [
+        name,
+        salutation ?? "",
+        checkedInAt === null ? "Belum hadir" : "Hadir",
+        checkedInAt === null ? "" : attendanceTime.format(new Date(checkedInAt)),
+      ]),
+      colWidths: [36, 26, 21, 27],
+    });
+  }
+
   return (
     <main className="min-h-svh bg-navy-950 text-slate-100">
       <Head title="Tamu Undangan" />
@@ -147,12 +163,18 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
           <section aria-labelledby="guest-list-title" className="min-w-0 overflow-hidden rounded-xl border border-navy-700 bg-navy-900">
             <div className="grid gap-3 border-b border-navy-700 p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="guest-list-title" className="text-lg font-semibold text-white">Daftar tamu</h2>
-                <a href="#guest-form" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold-200 hover:text-gold-100 lg:hidden">
-                  {editing ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
-                  {editing ? "Edit tamu" : "Tambah tamu"}
-                </a>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                  <a href="#guest-form" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-gold-200 hover:text-gold-100 lg:hidden">
+                    {editing ? <Pencil className="size-4" aria-hidden="true" /> : <Plus className="size-4" aria-hidden="true" />}
+                    {editing ? "Edit tamu" : "Tambah tamu"}
+                  </a>
+                  <button type="button" onClick={exportGuests} disabled={visibleGuests.length === 0}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-800 bg-emerald-950/50 px-3 text-sm font-semibold text-emerald-200 enabled:hover:bg-emerald-900/60 disabled:opacity-50">
+                    <Download className="size-4" aria-hidden="true" /> Ekspor Excel
+                  </button>
+                </div>
               </div>
               <div role="search" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
                 <div className="relative">
