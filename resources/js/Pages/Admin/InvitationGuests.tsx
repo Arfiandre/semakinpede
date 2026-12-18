@@ -27,6 +27,8 @@ const attendanceTime = new Intl.DateTimeFormat("id-ID", {
   timeStyle: "short",
 });
 
+const guestImportHeaders = ["Nama Tamu", "Kata Sapaan"];
+
 const candles = [
   { bottom: "15%", height: "40%", body: "44%", rising: true },
   { bottom: "25%", height: "33%", body: "54%", rising: false },
@@ -38,6 +40,20 @@ const candles = [
 
 function normalizeGuestSearch(value: string) {
   return value.toLocaleLowerCase("id-ID").normalize("NFD").replace(/\p{M}/gu, "");
+}
+
+function downloadGuestTemplate() {
+  downloadXlsx({
+    filename: "template-impor-tamu-undangan.xlsx",
+    sheetName: "Tamu Undangan",
+    headers: guestImportHeaders,
+    rows: [
+      ["Raka Pratama", "Bapak"],
+      ["Nadia Putri", "Ibu"],
+      ["Dimas Arya", ""],
+    ],
+    colWidths: [36, 26],
+  });
 }
 
 export default function InvitationGuests({ guests, storeUrl, importUrl, dashboardUrl }: InvitationGuestsProps) {
@@ -107,7 +123,7 @@ export default function InvitationGuests({ guests, storeUrl, importUrl, dashboar
     downloadXlsx({
       filename: "tamu-undangan.xlsx",
       sheetName: "Tamu Undangan",
-      headers: ["Nama Tamu", "Kata Sapaan", "Status Kehadiran", "Waktu Check-in (WIB)"],
+      headers: [...guestImportHeaders, "Status Kehadiran", "Waktu Check-in (WIB)"],
       rows: visibleGuests.map(({ name, salutation, checkedInAt }) => [
         name,
         salutation ?? "",
@@ -230,9 +246,15 @@ export default function InvitationGuests({ guests, storeUrl, importUrl, dashboar
               {importOpen && (
                 <form id="guest-import-form" onSubmit={importGuests} className="grid min-w-0 gap-3 rounded-lg border border-navy-700 bg-navy-950 p-4">
                   <div>
-                    <label htmlFor="guest-import-file" className="text-sm font-semibold text-white">File Excel</label>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label htmlFor="guest-import-file" className="text-sm font-semibold text-white">File Excel</label>
+                      <button type="button" onClick={downloadGuestTemplate}
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-navy-600 px-3 text-sm font-semibold text-gold-100 hover:bg-navy-800">
+                        <Download className="size-4" aria-hidden="true" /> Unduh Template Excel
+                      </button>
+                    </div>
                     <p id="guest-import-help" className="mt-1 text-sm text-slate-300">
-                      Gunakan lembar pertama dengan kolom <strong>Nama Tamu</strong> dan <strong>Kata Sapaan</strong> (opsional). Maksimal 1.000 tamu per file .xlsx berukuran 2 MB. Tamu baru berstatus Belum hadir.
+                      Ganti atau hapus baris contoh pada template sebelum impor. Gunakan lembar pertama dengan kolom <strong>Nama Tamu</strong> dan <strong>Kata Sapaan</strong> (opsional). Maksimal 1.000 tamu per file .xlsx berukuran 2 MB. Tamu baru berstatus Belum hadir.
                     </p>
                   </div>
                   <input id="guest-import-file" type="file" required accept=".xlsx" disabled={importForm.processing}
