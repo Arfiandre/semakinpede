@@ -6,6 +6,7 @@ use App\Models\InvitationGuest;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class InvitationGuestTest extends TestCase
@@ -29,18 +30,24 @@ class InvitationGuestTest extends TestCase
     public function test_admin_can_open_the_list_and_the_guest_slug(): void
     {
         $this->actingAs(User::factory()->create());
-        $guest = InvitationGuest::factory()->create(['name' => 'Ayu Rahma', 'slug' => 'ayu-rahma']);
+        $guest = InvitationGuest::factory()->create([
+            'name' => 'Ayu Rahma',
+            'salutation' => 'Yang Terhormat Dr.',
+            'slug' => 'ayu-rahma',
+        ]);
 
         $this->get('/tamu-undangan')->assertInertia(fn (Assert $page) => $page
             ->component('Admin/InvitationGuests')
             ->has('guests', 1)
             ->where('guests.0.name', 'Ayu Rahma')
+            ->where('guests.0.salutation', 'Yang Terhormat Dr.')
             ->where('guests.0.checkedInAt', null)
             ->where('guests.0.url', route('invitation-guests.show', $guest)));
 
         $this->get('/tamu-undangan/ayu-rahma')->assertInertia(fn (Assert $page) => $page
             ->component('Admin/InvitationGuestCheckIn')
             ->where('guest.name', 'Ayu Rahma')
+            ->where('guest.salutation', 'Yang Terhormat Dr.')
             ->where('checkInUrl', route('invitation-guests.check-in', $guest)));
         $this->get('/tamu-undangan/tidak-ditemukan')->assertNotFound();
     }
@@ -52,12 +59,15 @@ class InvitationGuestTest extends TestCase
 
         $this->post(route('invitation-guests.store'), [
             'name' => 'Rani Pratama',
+            'salutation' => '  Ibu & Rekan  ',
             'present' => false,
         ])->assertRedirect(route('invitation-guests.index'));
 
         $guests = InvitationGuest::query()->where('name', 'Rani Pratama')->orderBy('id')->get();
         $this->assertCount(2, $guests);
         $this->assertStringStartsWith('rani-pratama-', $guests[1]->slug);
+        $this->assertSame('Ibu & Rekan', $guests[1]->salutation);
+        $this->assertNull($guests[0]->salutation);
         $this->assertNull($guests[1]->checked_in_at);
     }
 
@@ -72,6 +82,7 @@ class InvitationGuestTest extends TestCase
 
         $this->patch(route('invitation-guests.update', $guest), [
             'name' => 'Dimas Saputra',
+            'salutation' => 'Sdr.',
             'present' => false,
         ])->assertRedirect(route('invitation-guests.index'));
 
@@ -79,8 +90,38 @@ class InvitationGuestTest extends TestCase
             'id' => $guest->id,
             'slug' => 'dimas',
             'name' => 'Dimas Saputra',
+            'salutation' => 'Sdr.',
             'checked_in_at' => null,
         ]);
+    }
+
+    #[TestWith([['salutation' => ' '], null])]
+    #[TestWith([[], 'Mbak'])]
+    public function test_admin_can_clear_a_salutation_or_leave_it_untouched(array $changes, ?string $expectedSalutation): void
+    {
+        $this->actingAs(User::factory()->create());
+        $guest = InvitationGuest::factory()->create(['name' => 'Ayu Rahma', 'salutation' => 'Mbak']);
+
+        $this->patch(route('invitation-guests.update', $guest), [
+            'name' => $guest->name,
+            'present' => false,
+            ...$changes,
+        ])->assertRedirect(route('invitation-guests.index'));
+
+        $this->assertDatabaseHas('invitation_guests', ['id' => $guest->id, 'salutation' => $expectedSalutation]);
+    }
+
+    public function test_store_rejects_an_overlong_salutation(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->postJson(route('invitation-guests.store'), [
+            'name' => 'Ayu Rahma',
+            'salutation' => str_repeat('a', 81),
+            'present' => false,
+        ])->assertUnprocessable()->assertJsonValidationErrors(['salutation' => 'Kata sapaan maksimal 80 karakter.']);
+
+        $this->assertDatabaseCount('invitation_guests', 0);
     }
 
     public function test_check_in_saves_attendance_and_keeps_the_original_time_on_retry(): void

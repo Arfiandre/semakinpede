@@ -6,6 +6,7 @@ use App\Models\InvitationGuest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -17,7 +18,7 @@ class InvitationGuestController extends Controller
     {
         return Inertia::render('Admin/InvitationGuests', [
             'guests' => InvitationGuest::query()
-                ->select(['id', 'name', 'slug', 'checked_in_at'])
+                ->select(['id', 'name', 'salutation', 'slug', 'checked_in_at'])
                 ->orderBy('name')
                 ->orderBy('id')
                 ->get()
@@ -32,7 +33,7 @@ class InvitationGuestController extends Controller
         $validated = $this->validateGuest($request);
         $slug = Str::limit(Str::slug($validated['name']), 160, '') ?: 'tamu';
         $attributes = [
-            'name' => $validated['name'],
+            ...Arr::only($validated, ['name', 'salutation']),
             'checked_in_at' => $validated['present'] ? now() : null,
         ];
 
@@ -63,7 +64,7 @@ class InvitationGuestController extends Controller
         DB::transaction(function () use ($guest, $validated): void {
             $currentGuest = InvitationGuest::query()->lockForUpdate()->findOrFail($guest->getKey());
             $currentGuest->update([
-                'name' => $validated['name'],
+                ...Arr::only($validated, ['name', 'salutation']),
                 'checked_in_at' => $validated['present'] ? ($currentGuest->checked_in_at ?? now()) : null,
             ]);
         }, 3);
@@ -84,30 +85,34 @@ class InvitationGuestController extends Controller
     }
 
     /**
-     * @return array{name: string, present: bool}
+     * @return array{name: string, salutation?: ?string, present: bool}
      */
     private function validateGuest(Request $request): array
     {
         return $request->validate([
             'name' => ['required', 'string', 'max:160'],
+            'salutation' => ['nullable', 'string', 'max:80'],
             'present' => ['required', 'boolean'],
         ], [
             'name.required' => 'Masukkan nama tamu.',
             'name.string' => 'Nama tamu harus berupa teks.',
             'name.max' => 'Nama tamu maksimal 160 karakter.',
+            'salutation.string' => 'Kata sapaan harus berupa teks.',
+            'salutation.max' => 'Kata sapaan maksimal 80 karakter.',
             'present.required' => 'Pilih status kehadiran.',
             'present.boolean' => 'Pilih status kehadiran yang tersedia.',
         ]);
     }
 
     /**
-     * @return array{id: int, name: string, checkedInAt: ?string, url: string}
+     * @return array{id: int, name: string, salutation: ?string, checkedInAt: ?string, url: string}
      */
     private function guestData(InvitationGuest $guest): array
     {
         return [
             'id' => $guest->id,
             'name' => $guest->name,
+            'salutation' => $guest->salutation,
             'checkedInAt' => $guest->checked_in_at?->toIso8601String(),
             'url' => route('invitation-guests.show', $guest),
         ];

@@ -13,20 +13,6 @@ interface InvitationGuestCheckInProps {
 const holdDuration = 1_500;
 const holdLabel = `${new Intl.NumberFormat("id-ID").format(holdDuration / 1_000)} detik`;
 
-const salutations = new Map([
-  ["bapak/ibu", "Bapak/Ibu"],
-  ["bapak", "Bapak"],
-  ["pak", "Bapak"],
-  ["bpk", "Bapak"],
-  ["ibu", "Ibu"],
-  ["bu", "Ibu"],
-  ["sdr", "Sdr."],
-  ["sdri", "Sdri."],
-  ["mr", "Mr."],
-  ["mrs", "Mrs."],
-  ["ms", "Ms."],
-]);
-
 const welcomeCandles = [
   { bottom: 4, height: 19 },
   { bottom: 12, height: 24 },
@@ -38,14 +24,6 @@ const welcomeCandles = [
   { bottom: 50, height: 36 },
   { bottom: 63, height: 32 },
 ];
-
-function addressedName(name: string) {
-  const trimmed = name.trim();
-  const [firstWord] = trimmed.split(/\s+/, 1);
-  const salutation = salutations.get(firstWord.toLocaleLowerCase("id-ID").replace(/\.$/, ""));
-
-  return salutation ? `${salutation}${trimmed.slice(firstWord.length)}` : `Bapak/Ibu ${trimmed}`;
-}
 
 function GuestWelcome({ name }: { name: string }) {
   return (
@@ -85,7 +63,7 @@ export default function InvitationGuestCheckIn({ guest, checkInUrl, indexUrl }: 
   const submitting = useRef(false);
   const checkedInAt = checkIn.response?.checkedInAt ?? guest.checkedInAt;
   const confirmed = checkedInAt !== null;
-  const displayName = addressedName(guest.name);
+  const displayName = guest.salutation ? `${guest.salutation} ${guest.name}` : guest.name;
 
   function cancelHold() {
     if (!hold.current) return;

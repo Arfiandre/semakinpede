@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['name', 'slug', 'checked_in_at'])]
+#[Fillable(['name', 'salutation', 'slug', 'checked_in_at'])]
 class InvitationGuest extends Model
 {
     /** @use HasFactory<InvitationGuestFactory> */

@@ -5,6 +5,7 @@ import { useRef, useState, type FormEvent } from "react";
 export type InvitationGuest = {
   id: number;
   name: string;
+  salutation: string | null;
   checkedInAt: string | null;
   url: string;
 };
@@ -35,7 +36,7 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState<InvitationGuest | null>(null);
   const nameInput = useRef<HTMLInputElement>(null);
-  const form = useForm({ name: "", present: false });
+  const form = useForm({ name: "", salutation: "", present: false });
   const search = query.trim().toLocaleLowerCase("id-ID");
   const visibleGuests = guests.filter((guest) => guest.name.toLocaleLowerCase("id-ID").includes(search));
   const presentCount = guests.filter((guest) => guest.checkedInAt !== null).length;
@@ -44,7 +45,7 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
   function editGuest(guest: InvitationGuest) {
     setEditing(guest);
     form.clearErrors();
-    form.setData({ name: guest.name, present: guest.checkedInAt !== null });
+    form.setData({ name: guest.name, salutation: guest.salutation ?? "", present: guest.checkedInAt !== null });
     nameInput.current?.focus();
   }
 
@@ -114,6 +115,14 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
           <section aria-labelledby="guest-form-title" className="rounded-xl border border-navy-700 bg-navy-900 p-5 lg:order-2">
             <h2 id="guest-form-title" className="text-lg font-semibold text-white">{editing ? "Edit tamu" : "Tambah tamu"}</h2>
             <form onSubmit={saveGuest} className="mt-4 grid gap-4">
+              <div>
+                <label htmlFor="invitation-guest-salutation" className="mb-1.5 block text-sm font-medium text-slate-200">Kata sapaan <span className="font-normal text-slate-400">(opsional)</span></label>
+                <input id="invitation-guest-salutation" type="text" className={inputClass} value={form.data.salutation} maxLength={80}
+                  placeholder="Contoh: Bapak, Ibu, atau Dr."
+                  aria-invalid={Boolean(form.errors.salutation)} aria-describedby={form.errors.salutation ? "invitation-guest-salutation-error" : undefined}
+                  onChange={(event) => form.setData("salutation", event.target.value)} />
+                {form.errors.salutation && <p id="invitation-guest-salutation-error" role="alert" className="mt-2 text-sm text-rose-300">{form.errors.salutation}</p>}
+              </div>
               <div>
                 <label htmlFor="invitation-guest-name" className="mb-1.5 block text-sm font-medium text-slate-200">Nama tamu</label>
                 <input ref={nameInput} id="invitation-guest-name" className={inputClass} value={form.data.name} required maxLength={160}
