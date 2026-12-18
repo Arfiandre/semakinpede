@@ -11,6 +11,7 @@ export type InvitationGuest = {
 };
 
 type InvitationGuestRow = InvitationGuest & { deleteUrl: string };
+type AttendanceFilter = "all" | "present" | "pending";
 
 interface InvitationGuestsProps {
   guests: InvitationGuestRow[];
@@ -40,17 +41,23 @@ function normalizeGuestSearch(value: string) {
 export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: InvitationGuestsProps) {
   const { flash } = usePage<{ flash: { success: string | null } }>().props;
   const [query, setQuery] = useState("");
+  const [attendanceFilter, setAttendanceFilter] = useState<AttendanceFilter>("all");
   const [editing, setEditing] = useState<InvitationGuest | null>(null);
   const [deleting, setDeleting] = useState(false);
   const nameInput = useRef<HTMLInputElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const form = useForm({ name: "", salutation: "", present: false });
   const searchTerms = normalizeGuestSearch(query).match(/\S+/g) ?? [];
-  const showResultCount = searchTerms.length > 0 && guests.length > 0;
-  const visibleGuests = searchTerms.length === 0 ? guests : guests.filter((guest) => {
+  const hasFilters = searchTerms.length > 0 || attendanceFilter !== "all";
+  const showResultCount = hasFilters && guests.length > 0;
+  const visibleGuests = hasFilters ? guests.filter((guest) => {
+    const guestStatus = guest.checkedInAt !== null ? "present" : "pending";
+    if (attendanceFilter !== "all" && attendanceFilter !== guestStatus) return false;
+    if (searchTerms.length === 0) return true;
+
     const displayName = normalizeGuestSearch(`${guest.salutation ?? ""} ${guest.name}`);
     return searchTerms.every((term) => displayName.includes(term));
-  });
+  }) : guests;
   const presentCount = guests.filter((guest) => guest.checkedInAt !== null).length;
   const inputClass = "min-h-12 w-full rounded-lg border border-slate-700 bg-navy-950 px-3.5 text-sm text-slate-50 outline-none placeholder:text-slate-400";
 
@@ -147,20 +154,28 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
                   {editing ? "Edit tamu" : "Tambah tamu"}
                 </a>
               </div>
-              <div role="search" className="relative">
-                <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-slate-400" aria-hidden="true" />
-                <input ref={searchInput} aria-label="Cari nama tamu" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Cari nama atau kata sapaan" className={`${inputClass} pr-12 pl-9 [&::-webkit-search-cancel-button]:appearance-none`} />
-                {query && (
-                  <button type="button" aria-label="Kosongkan pencarian"
-                    className="absolute inset-y-0 right-0.5 my-auto grid size-11 place-items-center rounded-md text-slate-300 hover:text-white"
-                    onClick={() => {
-                      setQuery("");
-                      searchInput.current?.focus();
-                    }}>
-                    <X className="size-4" aria-hidden="true" />
-                  </button>
-                )}
+              <div role="search" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute inset-y-0 left-3 my-auto size-4 text-slate-400" aria-hidden="true" />
+                  <input ref={searchInput} aria-label="Cari nama tamu" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Cari nama atau kata sapaan" className={`${inputClass} pr-12 pl-9 [&::-webkit-search-cancel-button]:appearance-none`} />
+                  {query && (
+                    <button type="button" aria-label="Kosongkan pencarian"
+                      className="absolute inset-y-0 right-0.5 my-auto grid size-11 place-items-center rounded-md text-slate-300 hover:text-white"
+                      onClick={() => {
+                        setQuery("");
+                        searchInput.current?.focus();
+                      }}>
+                      <X className="size-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                <select aria-label="Filter status kehadiran" className={inputClass} value={attendanceFilter}
+                  onChange={(event) => setAttendanceFilter(event.target.value as AttendanceFilter)}>
+                  <option value="all">Semua tamu</option>
+                  <option value="present">Hadir</option>
+                  <option value="pending">Belum hadir</option>
+                </select>
               </div>
               <p role="status" className={showResultCount ? "text-sm text-slate-300" : "sr-only"}>
                 {showResultCount && `${visibleGuests.length} dari ${guests.length} tamu`}
@@ -170,7 +185,7 @@ export default function InvitationGuests({ guests, storeUrl, dashboardUrl }: Inv
               <div className="flex flex-col items-center gap-2 px-5 py-10 text-center">
                 <UsersRound className="mb-1 size-7 text-gold-200" aria-hidden="true" />
                 <p className="font-semibold text-white">{guests.length ? "Tamu tidak ditemukan" : "Belum ada tamu"}</p>
-                <p className="text-sm text-slate-300">{guests.length ? "Coba cari dengan nama lain." : "Isi formulir Tambah tamu untuk memulai."}</p>
+                <p className="text-sm text-slate-300">{guests.length ? "Coba ubah pencarian atau filter kehadiran." : "Isi formulir Tambah tamu untuk memulai."}</p>
               </div>
             ) : (
               <ul className="divide-y divide-navy-700">
